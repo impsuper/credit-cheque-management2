@@ -1308,6 +1308,15 @@ body.cashier-mode .main{margin-left:0!important;margin-bottom:0!important;paddin
 }
 
 /* ===== 💰 Daily Cash Entry — organised step layout ===== */
+/* The real reason Net Cash Calculation never actually stuck (on ANY screen size, not just
+   mobile — this was broken before the order/top-offset fix below too): position:sticky is
+   cancelled by an `overflow` other than visible on ANY ancestor, all the way up to the
+   scrolling viewport — and the generic .card{overflow:hidden;} rule (used everywhere else to
+   clip rounded corners) is exactly that ancestor here, since .ce-layout sits directly inside
+   a .card. #cashEntryCard overrides just THIS card back to visible so .ce-side can actually
+   stick; its own header/body already round their own corners (.card-head{border-radius:18px
+   18px 0 0;}), so nothing depends on the parent's overflow:hidden for its look. */
+#cashEntryCard{overflow:visible;}
 .ce-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.2rem;align-items:start;padding:1.2rem;}
 .ce-main{display:flex;flex-direction:column;gap:1rem;min-width:0;}
 .ce-side{display:flex;flex-direction:column;gap:1rem;min-width:0;position:sticky;top:1rem;}
@@ -1333,8 +1342,8 @@ body.cashier-mode .main{margin-left:0!important;margin-bottom:0!important;paddin
 .ce-sec.ce-green{--ce-c:#16a34a;}.ce-sec.ce-amber{--ce-c:#d97706;}.ce-sec.ce-violet{--ce-c:#7c3aed;}
 .ce-sec.ce-teal{--ce-c:#0f766e;}.ce-sec.ce-red{--ce-c:#dc2626;}.ce-sec.ce-navy{--ce-c:#1d4ed8;}
 .ce-bk-row{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1.3fr) auto;gap:.6rem;margin-bottom:.6rem;align-items:end;}
-.ce-ex-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:.6rem;margin-bottom:.6rem;align-items:end;}
-@media(max-width:640px){.ce-bk-row,.ce-ex-row{grid-template-columns:1fr 1fr;}.ce-bk-row>.form-group:nth-child(3),.ce-ex-row>.form-group:nth-child(2){grid-column:1/-1;}}
+.ce-ex-row{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1.3fr) auto;gap:.6rem;margin-bottom:.6rem;align-items:end;}
+@media(max-width:640px){.ce-bk-row,.ce-ex-row{grid-template-columns:1fr 1fr;}.ce-bk-row>.form-group:nth-child(3),.ce-ex-row>.form-group:nth-child(3){grid-column:1/-1;}}
 .bk-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:.65rem .9rem;font-size:.82rem;margin-bottom:.7rem;line-height:1.5;}
 .bk-warn button{margin-left:.5rem;}
 .bk-reg-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem .9rem;margin-bottom:1rem;padding:.9rem;border:1px dashed var(--border);border-radius:12px;background:var(--surface-2,var(--bg));}
@@ -3010,7 +3019,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         </div>
         <div id="pendingHandoversList" style="padding:1.2rem;"></div>
       </div>
-      <div class="card" style="margin-bottom:1.2rem;">
+      <div class="card" id="cashEntryCard" style="margin-bottom:1.2rem;">
         <div class="card-head">
           <div class="card-title">💰 Daily Cash Entry</div>
           <span id="cashEditId" data-id="" data-owner="" style="display:none;"></span>
@@ -3173,6 +3182,42 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           <div style="padding:.9rem 1.2rem;text-align:right;">
             <button class="btn btn-ghost btn-sm" onclick="showSection('reports')">📜 View Full Cash Sale History →</button>
           </div>
+        </div>
+      </div>
+      <div class="card" id="expenseTrackerCard" style="margin-top:1.2rem;">
+        <div class="card-head">
+          <div class="card-title">📤 Expense Tracker</div>
+          <div class="card-actions"><select id="et-filter-month" onchange="renderExpenseTracker()"></select></div>
+        </div>
+        <div style="padding:1.2rem;">
+          <!-- Admin only: manage categories -->
+          <div id="et-admin-cats" style="display:none;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed var(--border);">
+            <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">🏷️ Expense Categories (electricity, water, transport, ...)</p>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:.8rem;">
+              <div class="form-group" style="margin:0;flex:1;min-width:180px;"><label>New Category</label><input type="text" id="ec-new-name" placeholder="e.g. Internet"></div>
+              <button type="button" class="btn btn-green btn-sm" onclick="addExpenseCategoryFromForm()">➕ Add Category</button>
+            </div>
+            <div id="et-cat-list"></div>
+          </div>
+          <!-- Admin only: standalone expense entry (never touches Net Cash / Daily Sale) -->
+          <div id="et-admin-add" style="display:none;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed var(--border);">
+            <p style="font-weight:700;color:var(--navy);margin-bottom:.2rem;">➕ Add Expense (Admin)</p>
+            <p style="font-size:.78rem;color:var(--muted);margin-bottom:.6rem;">මේක Cash Entry එකකට සම්බන්ධ නැහැ — Daily Sale / Net Cash Calculation එකට කිසිම බලපෑමක් කරන්නේ නෑ, Expense Tracker + P&amp;L එකට විතරක් යයි.</p>
+            <div class="form-row">
+              <div class="form-group"><label>📅 Date</label><input type="date" id="ea-date"></div>
+              <div class="form-group"><label>🏷️ Category</label><select id="ea-cat"></select></div>
+              <div class="form-group"><label>💰 Amount (LKR)</label><input type="number" id="ea-amount" placeholder="0.00" step="0.01" min="0"></div>
+              <div class="form-group"><label>📝 Note (optional)</label><input type="text" id="ea-note" placeholder="Note..."></div>
+            </div>
+            <button type="button" class="btn btn-green btn-sm" onclick="saveExpenseRecord()">💾 Save Expense</button>
+            <div id="et-recent-records" style="margin-top:1rem;"></div>
+          </div>
+          <!-- Admin + Manager: tracker report -->
+          <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">📊 Category එකතුව — This Month / This Year / All-Time</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>🏷️ Category</th><th>This Month</th><th>This Year</th><th>All-Time</th></tr></thead>
+            <tbody id="et-tracker-body"></tbody>
+          </table></div>
         </div>
       </div>
       <div class="card" id="cashLogCard" style="margin-top:1.2rem;">
@@ -16300,6 +16345,7 @@ function initCashSection() {
   if ($('cashHistCard')) $('cashHistCard').style.display = isCashier() ? 'none' : '';
   if ($('cashSaleHistCard')) $('cashSaleHistCard').style.display = isCashier() ? 'none' : '';
   if ($('cashLogCard')) $('cashLogCard').style.display = isCashier() ? 'none' : '';
+  if ($('expenseTrackerCard')) $('expenseTrackerCard').style.display = isCashier() ? 'none' : '';
   if ($('cl-owner-topup-opt')) $('cl-owner-topup-opt').style.display = isAdmin() ? '' : 'none';
   if ($('cashLogHistCard')) $('cashLogHistCard').style.display = isCashier() ? 'none' : '';
   if ($('mgrCashLedgerCard')) $('mgrCashLedgerCard').style.display = isCashier() ? 'none' : '';
@@ -16309,6 +16355,7 @@ function initCashSection() {
   // Show pending handovers card for admin/manager
   renderPendingHandoversCard();
   renderTempCashQueue();
+  if (!isCashier()) renderExpenseTracker();
 }
 
 function getCashLog() {
@@ -17879,10 +17926,31 @@ function computePL(yr, mo) {
   const salaryETF = payrolls.reduce((a, p) => a + (Number(p.etfEmployer) || 0), 0);
   const totalSalaryExpense = salaryGross + salaryEmpEPF + salaryETF;
 
-  const otherExpenses = cashEntries.reduce((a, e) => {
+  // otherExpenses = every categorized Expense/Withdrawal row inside this period's cash
+  // entries (as before) PLUS every standalone Admin expense record dated in this period —
+  // the latter never touches cashEntries/Net Cash, but it's still a real business expense,
+  // so P&L has always needed it even before Expense Categories existed as a concept.
+  const otherExpCashEntry = cashEntries.reduce((a, e) => {
     const amt = (e.expenses || []).filter(x => x.type === 'other').reduce((s, x) => s + (Number(x.amount) || 0), 0);
     return a + amt;
   }, 0);
+  const standaloneExpenses = getExpenseRecords().filter(r => plMatchDate(r.date, yr, mo));
+  const otherExpStandalone = standaloneExpenses.reduce((a, r) => a + (Number(r.amount) || 0), 0);
+  const otherExpenses = otherExpCashEntry + otherExpStandalone;
+
+  // Category breakdown for this same period, combining both sources — shown in the P&L
+  // view as a line-by-line "where did Other Expenses go" list (see renderPL).
+  const catMap = {};
+  cashEntries.forEach(e => (e.expenses || []).forEach(x => {
+    if (x.type === 'other' && x.categoryId && Number(x.amount) > 0) catMap[x.categoryId] = (catMap[x.categoryId] || 0) + Number(x.amount);
+  }));
+  standaloneExpenses.forEach(r => {
+    if (r.categoryId && Number(r.amount) > 0) catMap[r.categoryId] = (catMap[r.categoryId] || 0) + Number(r.amount);
+  });
+  const uncategorizedExpenses = Math.max(0, otherExpenses - Object.values(catMap).reduce((a, v) => a + v, 0));
+  const expenseCategoryBreakdown = Object.entries(catMap)
+    .map(([categoryId, amount]) => ({ categoryId, name: expenseCategoryNameById(categoryId), amount }))
+    .sort((a, b) => b.amount - a.amount);
 
   const totalExpenses = totalSalaryExpense + otherExpenses;
   const netProfit = grossProfit - totalExpenses;
@@ -17890,7 +17958,7 @@ function computePL(yr, mo) {
   return {
     incCash, incCredit, incCard, incCardX, cardXRows: Object.entries(cardXMap), incQR, incCheque, totalIncome,
     purchCash, purchCredit, purchCheque, totalPurchases,
-    grossProfit, salaryGross, salaryEmpEPF, salaryETF, totalSalaryExpense, otherExpenses, totalExpenses,
+    grossProfit, salaryGross, salaryEmpEPF, salaryETF, totalSalaryExpense, otherExpenses, expenseCategoryBreakdown, uncategorizedExpenses, totalExpenses,
     netProfit
   };
 }
@@ -18038,6 +18106,11 @@ async function renderPL() {
       <div style="font-weight:700;color:var(--red);margin:1rem 0 .2rem;">📉 Operating Expenses</div>
       ${plRow('💼 Salaries (Gross + Employer EPF/ETF)', r.totalSalaryExpense)}
       ${plRow('📝 Other Expenses &amp; Withdrawals', r.otherExpenses)}
+      ${(r.expenseCategoryBreakdown && r.expenseCategoryBreakdown.length) ? `
+        <div style="padding-left:1.2rem;border-left:2px solid var(--border);margin:.2rem 0 .5rem;">
+          ${r.expenseCategoryBreakdown.map(x => `<div class="pr-row" style="font-size:.82rem;color:var(--muted);"><span>🏷️ ${escHtml(x.name)}</span><span>${fmt(x.amount)}</span></div>`).join('')}
+          ${r.uncategorizedExpenses > 0.01 ? `<div class="pr-row" style="font-size:.82rem;color:var(--muted);"><span>— Uncategorized</span><span>${fmt(r.uncategorizedExpenses)}</span></div>` : ''}
+        </div>` : ''}
       ${plRow('Total Expenses', r.totalExpenses, { bold: true, color: 'var(--red)' })}
 
       <div style="background:linear-gradient(135deg,var(--navy-bg),var(--navy3));border-radius:12px;padding:1rem 1.4rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:center;">
@@ -19590,6 +19663,221 @@ function bankNameById(id) {
   return id ? String(id).toUpperCase() : '';
 }
 
+/* ===== EXPENSE CATEGORIES (electricity / water / transport / repair / maintenance / ...) =====
+   Same storage pattern as Banks above — one shared list on admin.settings so every user sees
+   the same categories. Two separate ways an expense gets recorded against a category:
+     1. Manager, inside Daily Cash Entry's "📤 Expenses & Withdrawals" rows (category + optional
+        reason) — this is still part of cashEntries[].expenses and still reduces Net Cash exactly
+        as it always has; only the categoryId field is new.
+     2. Admin, via the standalone "➕ Add Expense" form below (see expenseRecords) — NOT tied to
+        any cash entry or date-of-register, so it never touches Net Cash / Daily Sale at all.
+   Both feed the Expense Tracker report (scanExpenseTracker) and P&L (computePL's otherExpenses). */
+const DEFAULT_EXPENSE_CATEGORIES = [
+  { id: 'ec-electricity', name: 'Electricity', active: true },
+  { id: 'ec-water', name: 'Water', active: true },
+  { id: 'ec-transport', name: 'Transport', active: true },
+  { id: 'ec-repair', name: 'Repair', active: true },
+  { id: 'ec-maintenance', name: 'Maintenance', active: true }
+];
+
+function canManageExpenseCategories() { return isAdmin(); }   // adding/renaming/deactivating categories, and standalone entries, is Admin only
+
+function getExpenseCategories() {
+  const admin = getUserByUsername('admin');
+  const stored = admin && admin.settings && Array.isArray(admin.settings.expenseCategories) ? admin.settings.expenseCategories : null;
+  const list = (stored || []).filter(c => c && c.id).map(c => ({ ...c }));
+  DEFAULT_EXPENSE_CATEGORIES.forEach(d => { if (!list.some(c => c.id === d.id)) list.push({ ...d }); });
+  return list;
+}
+
+function saveExpenseCategories(list) {
+  const admin = getUserByUsername('admin');
+  if (!admin) { toast('⚠️ Admin account not found', 'red'); return false; }
+  if (!admin.settings) admin.settings = {};
+  admin.settings.expenseCategories = list;
+  syncUser(admin);
+  return true;
+}
+
+function expenseCategoryNameById(id) {
+  if (!id) return '—';
+  const c = getExpenseCategories().find(x => x.id === id);
+  return c ? c.name : '—';
+}
+
+// Standalone (Admin-only, not tied to any cash entry) expense records — stored the same
+// shared way as Banks/Categories, since the business's electricity/water/etc. bills aren't
+// any one manager's data. These never touch cashEntries, Net Cash, or Daily Sale.
+function getExpenseRecords() {
+  const admin = getUserByUsername('admin');
+  return (admin && Array.isArray(admin.expenseRecords)) ? admin.expenseRecords : [];
+}
+function saveExpenseRecords(list) {
+  const admin = getUserByUsername('admin');
+  if (!admin) { toast('⚠️ Admin account not found', 'red'); return false; }
+  admin.expenseRecords = list;
+  syncUser(admin);
+  return true;
+}
+
+/* ---- Expense Tracker — category management, standalone entries, and the report table ---- */
+function renderExpenseCategoryManageList() {
+  const host = $('et-cat-list');
+  if (!host) return;
+  const can = canManageExpenseCategories();
+  const cats = getExpenseCategories();
+  host.innerHTML = `<div class="table-wrap"><table class="bk-reg-tbl">
+    <thead><tr><th>Category</th><th>Enabled</th></tr></thead>
+    <tbody>${cats.map(c => `<tr class="${c.active === false ? 'bk-off' : ''}">
+      <td><b>${escHtml(c.name)}</b></td>
+      <td><input type="checkbox" ${c.active !== false ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="toggleExpenseCategoryActive('${escHtml(c.id)}',this.checked)"></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function addExpenseCategoryFromForm() {
+  if (!canManageExpenseCategories()) { toast('⚠️ Admin only', 'red'); return; }
+  const nameEl = $('ec-new-name');
+  const name = (nameEl?.value || '').trim();
+  if (!name) { toast('⚠️ Category නම ඇතුළත් කරන්න', 'red'); return; }
+  const cats = getExpenseCategories();
+  if (cats.some(c => (c.name || '').toLowerCase() === name.toLowerCase())) { toast('⚠️ මේ නමින් Category එකක් දැනටමත් තියෙනවා', 'red'); return; }
+  cats.push({ id: 'ec' + uid(), name, active: true });
+  if (!saveExpenseCategories(cats)) return;
+  logActivity('EXPENSE_CAT_ADD', name);
+  if (nameEl) nameEl.value = '';
+  renderExpenseTracker();
+  refreshBankDependentForm();   // also refreshes the Category <select> inside Cash Entry's expense rows
+}
+function toggleExpenseCategoryActive(id, active) {
+  if (!canManageExpenseCategories()) { toast('⚠️ Admin only', 'red'); renderExpenseTracker(); return; }
+  const cats = getExpenseCategories();
+  const c = cats.find(x => x.id === id);
+  if (!c) return;
+  c.active = !!active;
+  if (!saveExpenseCategories(cats)) return;
+  logActivity('EXPENSE_CAT_EDIT', `${c.name} → ${active ? 'enabled' : 'deactivated'}`);
+  renderExpenseTracker();
+  refreshBankDependentForm();
+}
+
+function populateExpenseRecordCategorySelect() {
+  const sel = $('ea-cat');
+  if (!sel) return;
+  const keep = sel.value;
+  const cats = getExpenseCategories().filter(c => c.active !== false);
+  sel.innerHTML = `<option value="">— Category —</option>` + cats.map(c => `<option value="${escHtml(c.id)}"${c.id === keep ? ' selected' : ''}>${escHtml(c.name)}</option>`).join('');
+}
+// Standalone expense (Admin only): deliberately independent of cashEntries — no Net Cash,
+// Cash-in-Hand, or Daily Sale effect, purely a record for the Tracker report + P&L.
+function saveExpenseRecord() {
+  if (!canManageExpenseCategories()) { toast('⚠️ Admin only', 'red'); return; }
+  const date = $('ea-date')?.value || '';
+  const categoryId = $('ea-cat')?.value || '';
+  const amount = Number($('ea-amount')?.value) || 0;
+  const note = ($('ea-note')?.value || '').trim();
+  if (!date) { toast('⚠️ Date එකක් තෝරන්න', 'red'); return; }
+  if (!categoryId) { toast('⚠️ Category එකක් තෝරන්න', 'red'); return; }
+  if (amount <= 0) { toast('⚠️ Amount එකක් ඇතුළත් කරන්න', 'red'); return; }
+  const list = getExpenseRecords();
+  list.push({ id: 'er' + uid(), date, categoryId, amount, note, createdBy: DB.currentUsername || '', createdAt: new Date().toISOString() });
+  if (!saveExpenseRecords(list)) return;
+  logActivity('EXPENSE_ADD', `${expenseCategoryNameById(categoryId)}: ${fmt(amount)}${note ? ' (' + note + ')' : ''}`);
+  toast('✅ Expense saved');
+  if ($('ea-amount')) $('ea-amount').value = '';
+  if ($('ea-note')) $('ea-note').value = '';
+  renderExpenseTracker();
+}
+function renderRecentExpenseRecords() {
+  const host = $('et-recent-records');
+  if (!host) return;
+  const list = getExpenseRecords().slice()
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''))
+    .slice(0, 10);
+  if (!list.length) { host.innerHTML = `<div class="no-data" style="color:var(--muted);font-size:.85rem;">No standalone expenses yet.</div>`; return; }
+  host.innerHTML = `<p style="font-size:.78rem;color:var(--muted);margin:.8rem 0 .4rem;">🕐 Last ${list.length} standalone expenses</p><div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr></thead>
+    <tbody>${list.map(r => `<tr>
+      <td>${escHtml(r.date)}</td>
+      <td>${escHtml(expenseCategoryNameById(r.categoryId))}</td>
+      <td>${fmt(r.amount)}</td>
+      <td style="color:var(--muted);">${escHtml(r.note || '—')}</td>
+      <td><button type="button" class="btn btn-red btn-sm" onclick="deleteExpenseRecord('${escHtml(r.id)}')" title="Delete">🗑️</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function deleteExpenseRecord(id) {
+  if (!canManageExpenseCategories()) { toast('⚠️ Admin only', 'red'); return; }
+  if (!confirm('මේ Expense record එක delete කරනවාද?')) return;
+  const list = getExpenseRecords().filter(r => r.id !== id);
+  if (!saveExpenseRecords(list)) return;
+  logActivity('EXPENSE_DELETE', id);
+  renderExpenseTracker();
+}
+
+// Every "other"-type cash-entry expense row (categoryId set) + every standalone admin
+// expenseRecord, combined — this is the one source of truth both the Tracker report below
+// and P&L's otherExpenses/category-breakdown read from, so the two always agree.
+function getAllCategorizedExpenseItems() {
+  const items = [];
+  DB.users.forEach(u => (u.cashEntries || []).forEach(e => {
+    (e.expenses || []).forEach(x => {
+      if (x.type === 'other' && x.categoryId && Number(x.amount) > 0) items.push({ date: e.date, categoryId: x.categoryId, amount: Number(x.amount) });
+    });
+  }));
+  getExpenseRecords().forEach(r => {
+    if (r.categoryId && Number(r.amount) > 0) items.push({ date: r.date, categoryId: r.categoryId, amount: Number(r.amount) });
+  });
+  return items;
+}
+function scanExpenseTracker(monthStr) {
+  const yearStr = (monthStr || '').slice(0, 4);
+  const items = getAllCategorizedExpenseItems();
+  return getExpenseCategories().map(c => {
+    const own = items.filter(x => x.categoryId === c.id);
+    return {
+      category: c,
+      thisMonth: own.filter(x => (x.date || '').startsWith(monthStr)).reduce((a, x) => a + x.amount, 0),
+      thisYear: own.filter(x => (x.date || '').startsWith(yearStr)).reduce((a, x) => a + x.amount, 0),
+      allTime: own.reduce((a, x) => a + x.amount, 0)
+    };
+  });
+}
+function _etMonthOptionsHtml() {
+  const now = new Date();
+  const opts = [];
+  for (let i = 0; i < 24; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const val = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const label = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    opts.push(`<option value="${val}">${label}</option>`);
+  }
+  return opts.join('');
+}
+function renderExpenseTracker() {
+  const sel = $('et-filter-month');
+  if (sel && !sel.options.length) sel.innerHTML = _etMonthOptionsHtml();
+  const monthStr = sel?.value || _csLocalDate(Date.now()).slice(0, 7);
+  const rows = scanExpenseTracker(monthStr);
+  const body = $('et-tracker-body');
+  if (body) {
+    body.innerHTML = rows.length ? rows.map(r => `<tr class="${r.category.active === false ? 'bk-off' : ''}">
+      <td>${escHtml(r.category.name)}${r.category.active === false ? ' <span style="font-size:.7rem;color:var(--muted);">(inactive)</span>' : ''}</td>
+      <td>${fmt(r.thisMonth)}</td>
+      <td>${fmt(r.thisYear)}</td>
+      <td>${fmt(r.allTime)}</td>
+    </tr>`).join('') : `<tr><td colspan="4" class="no-data">No categories yet</td></tr>`;
+  }
+  const can = canManageExpenseCategories();
+  if ($('et-admin-cats')) $('et-admin-cats').style.display = can ? '' : 'none';
+  if ($('et-admin-add')) $('et-admin-add').style.display = can ? '' : 'none';
+  if (can) {
+    renderExpenseCategoryManageList();
+    populateExpenseRecordCategorySelect();
+    renderRecentExpenseRecords();
+    if ($('ea-date') && !$('ea-date').value) $('ea-date').value = today();
+  }
+}
+
 // ---- Expense helpers (understand old PB/SDB/Other entries AND new bank/other entries) ----
 function normalizeExpenses(expenses) {
   const list = (expenses || []).filter(Boolean);
@@ -19604,7 +19892,7 @@ function normalizeExpenses(expenses) {
       const handoverType = (x.handoverType === 'owner' || bankId === 'OWNER') ? 'owner' : 'bank';
       out.push({ kind: 'bank', bankId, bankName: x.bankName || (handoverType === 'owner' ? '👤 Hand Over to Owner' : bankNameById(bankId)) || 'Bank', amount, reason, handoverType });
     } else {
-      out.push({ kind: 'other', amount, reason });
+      out.push({ kind: 'other', amount, reason, categoryId: x.categoryId || '', categoryName: x.categoryId ? expenseCategoryNameById(x.categoryId) : '' });
     }
   });
   return out;
@@ -19734,19 +20022,29 @@ function getBankingRowsData() {
 function getBankingTotal() { return bkRows.reduce((a, i) => a + (Number($('cm-bk-amt' + i)?.value) || 0), 0); }
 
 // ---- 📤 Expenses & Withdrawals rows ----
+// Category options for a row's <select> — always includes every ACTIVE category, plus
+// the row's own current categoryId even if that category has since been deactivated (so
+// editing an old entry doesn't silently blank out / change what it was actually tagged as).
+function _expenseCategoryOptionsHtml(selectedId) {
+  const cats = getExpenseCategories();
+  const shown = cats.filter(c => c.active !== false || c.id === selectedId);
+  if (selectedId && !shown.some(c => c.id === selectedId)) shown.unshift({ id: selectedId, name: expenseCategoryNameById(selectedId) + ' (inactive)' });
+  return `<option value="">— Category —</option>` + shown.map(c => `<option value="${escHtml(c.id)}"${c.id === selectedId ? ' selected' : ''}>${escHtml(c.name)}${c.active === false ? ' (inactive)' : ''}</option>`).join('');
+}
 function renderExpenseRows(prefill, clear) {
   const wrap = $('cash-expense-rows');
   if (!wrap) return;
   const existing = {};
   exRows.forEach((i, k) => {
-    if (prefill) { const p = prefill[k] || {}; existing[i] = { amt: p.amount || '', reason: p.reason || '' }; }
-    else if (!clear) existing[i] = { amt: $('cm-ex-amt' + i)?.value || '', reason: $('cm-ex-reason' + i)?.value || '' };
-    else existing[i] = { amt: '', reason: '' };
+    if (prefill) { const p = prefill[k] || {}; existing[i] = { amt: p.amount || '', reason: p.reason || '', cat: p.categoryId || '' }; }
+    else if (!clear) existing[i] = { amt: $('cm-ex-amt' + i)?.value || '', reason: $('cm-ex-reason' + i)?.value || '', cat: $('cm-ex-cat' + i)?.value || '' };
+    else existing[i] = { amt: '', reason: '', cat: '' };
   });
   wrap.innerHTML = exRows.length ? exRows.map(i => `
     <div class="ce-ex-row">
+      <div class="form-group" style="margin:0;"><label>Category</label><select id="cm-ex-cat${i}">${_expenseCategoryOptionsHtml(existing[i].cat)}</select></div>
       <div class="form-group" style="margin:0;"><label>Amount (LKR)</label><input type="number" id="cm-ex-amt${i}" placeholder="0.00" step="0.01" min="0" oninput="calcCashNet()" value="${escHtml(existing[i].amt)}"></div>
-      <div class="form-group" style="margin:0;"><label>Reason</label><input type="text" id="cm-ex-reason${i}" placeholder="Reason..." value="${escHtml(existing[i].reason)}"></div>
+      <div class="form-group" style="margin:0;"><label>Reason (optional)</label><input type="text" id="cm-ex-reason${i}" placeholder="Reason..." value="${escHtml(existing[i].reason)}"></div>
       <button type="button" class="btn btn-red btn-sm" onclick="removeExpenseRow(${i})" title="Remove row" style="height:47px;">🗑️</button>
     </div>`).join('')
     : `<div class="no-data" style="padding:.5rem 0 .8rem;color:var(--muted);font-size:.85rem;">No expenses / withdrawals added — click "➕ Add Expense / Withdrawal" below if needed.</div>`;
@@ -19761,7 +20059,7 @@ function setExpenseRows(list) {
   renderExpenseRows(list);
 }
 function getExpenseRowsData() {
-  return exRows.map(i => ({ amount: Number($('cm-ex-amt' + i)?.value) || 0, reason: $('cm-ex-reason' + i)?.value || '' }));
+  return exRows.map(i => ({ amount: Number($('cm-ex-amt' + i)?.value) || 0, reason: $('cm-ex-reason' + i)?.value || '', categoryId: $('cm-ex-cat' + i)?.value || '' }));
 }
 function getExpenseTotal() { return exRows.reduce((a, i) => a + (Number($('cm-ex-amt' + i)?.value) || 0), 0); }
 
@@ -19776,12 +20074,20 @@ function validateBankingRows(rows) {
   }
   return '';
 }
+// An Expense/Withdrawal row with an amount MUST have a Category (Reason stays optional —
+// it's just extra free-text detail on top of the category, same as before).
+function validateExpenseRows(rows) {
+  for (const r of rows) {
+    if (r.amount > 0 && !r.categoryId) return '⚠️ Expense / Withdrawal row එකට Category එකක් තෝරන්න';
+  }
+  return '';
+}
 function buildExpensesFromRows(bankRows, exRowsData) {
   return [
     ...bankRows.filter(b => b.amount > 0).map(b => b.handoverType === 'owner'
       ? { type: 'bank', bankId: 'OWNER', bankName: '👤 Hand Over to Owner', amount: b.amount, reason: b.reason, handoverType: 'owner' }
       : { type: 'bank', bankId: b.bankId, bankName: bankNameById(b.bankId), amount: b.amount, reason: b.reason, handoverType: 'bank' }),
-    ...exRowsData.filter(x => x.amount > 0).map(x => ({ type: 'other', amount: x.amount, reason: x.reason }))
+    ...exRowsData.filter(x => x.amount > 0).map(x => ({ type: 'other', amount: x.amount, reason: x.reason, categoryId: x.categoryId || '' }))
   ];
 }
 
@@ -20035,6 +20341,8 @@ async function _saveCashEntryImpl(handoverTarget) {
   const bankRowsData = getBankingRowsData(), exRowsData = getExpenseRowsData();
   const bkErr = validateBankingRows(bankRowsData);
   if (bkErr) { toast(bkErr, 'red'); return; }
+  const exErr = validateExpenseRows(exRowsData);
+  if (exErr) { toast(exErr, 'red'); return; }
   const expensesArr = buildExpensesFromRows(bankRowsData, exRowsData);
   const totalBank = expensesArr.filter(x=>x.type==='bank').reduce((a,x)=>a+x.amount,0);
   const totalOtherExp = expensesArr.filter(x=>x.type==='other').reduce((a,x)=>a+x.amount,0);
@@ -20233,7 +20541,10 @@ function collectCashSubFormData() {
   const bankRowsData = getBankingRowsData();
   const bkErr = validateBankingRows(bankRowsData);
   if (bkErr) return { error: bkErr };
-  const expenses = buildExpensesFromRows(bankRowsData, getExpenseRowsData());
+  const exRowsData = getExpenseRowsData();
+  const exErr = validateExpenseRows(exRowsData);
+  if (exErr) return { error: exErr };
+  const expenses = buildExpensesFromRows(bankRowsData, exRowsData);
   return { advSlots, purchaseRows, creditPayRows, expenses };
 }
 
