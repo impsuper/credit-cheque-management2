@@ -1308,35 +1308,44 @@ body.cashier-mode .main{margin-left:0!important;margin-bottom:0!important;paddin
 }
 
 /* ===== 💰 Daily Cash Entry — organised step layout ===== */
-/* The real reason Net Cash Calculation never actually stuck (on ANY screen size, not just
-   mobile — this was broken before the order/top-offset fix below too): position:sticky is
-   cancelled by an `overflow` other than visible on ANY ancestor, all the way up to the
-   scrolling viewport — and the generic .card{overflow:hidden;} rule (used everywhere else to
-   clip rounded corners) is exactly that ancestor here, since .ce-layout sits directly inside
-   a .card. #cashEntryCard overrides just THIS card back to visible so .ce-side can actually
-   stick; its own header/body already round their own corners (.card-head{border-radius:18px
-   18px 0 0;}), so nothing depends on the parent's overflow:hidden for its look. */
+/* .card{overflow:hidden;} (used everywhere else to clip rounded corners) is an ancestor of
+   .ce-layout, and ANY overflow other than visible on an ancestor cancels position:sticky —
+   this override is still correct/harmless to keep even though the sticky experiment below
+   was reverted, since nothing here needs clipping against this card's edges anyway. */
 #cashEntryCard{overflow:visible;}
 .ce-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1.2rem;align-items:start;padding:1.2rem;}
 .ce-main{display:flex;flex-direction:column;gap:1rem;min-width:0;}
 .ce-side{display:flex;flex-direction:column;gap:1rem;min-width:0;position:sticky;top:1rem;}
 @media(max-width:1000px){
   .ce-layout{grid-template-columns:1fr;padding:.9rem;}
-  /* Net Cash Calculation (inside .ce-side) used to go position:static here, so on a
-     single-column phone layout it sat BELOW all 7 form sections and scrolled away like
-     everything else — sticky alone wouldn't have helped either, since .ce-side only
-     starts sticking once its own natural position (after the whole form) is reached.
-     Fix: visually move .ce-side ABOVE .ce-main (order, not a DOM change — every
-     onclick/id stays put) and keep it sticky, so the live Net Cash total + Save button
-     stay pinned at the top of the screen the whole time the form below is being filled. */
-  .ce-main{order:2;}
-  .ce-side{order:1;position:sticky;top:.8rem;z-index:40;max-height:calc(100dvh - 1.6rem);overflow-y:auto;}
+  /* A previous attempt made .ce-side itself sticky + reordered above .ce-main on phones so
+     Net Cash Calculation stayed visible while scrolling the form. That broke badly in
+     practice — the live app showed ONLY that panel, with the actual data-entry form
+     scrolled completely out of view underneath it. CSS Grid's `order` property changes
+     auto-placement order, not just paint order, so it should not have overlapped siblings;
+     real mobile browsers (this combination is a known trouble spot particularly on iOS
+     Safari: position:sticky inside a CSS Grid item, compounded by max-height:100dvh, whose
+     own value is unstable there as the address bar shows/hides) clearly disagreed. Rather
+     than chase that further blind, .ce-side goes back to plain position:static here — the
+     safe, boring, universally-correct behavior restored to how it worked before any of
+     this — and the "stays visible while scrolling" need is covered instead by the
+     completely independent #ceFloatingNetCash bar below, which is position:fixed (not
+     sticky), lives outside .ce-layout's grid entirely, and so cannot be affected by
+     whatever in the grid/sticky combination caused the overlap. */
+  .ce-side{position:static;}
 }
-@media(max-width:768px){
-  /* Below 768px the sidebar itself becomes a fixed ~78px top bar (see the "turn sidebar
-     into a top navigation bar" block above) — the sticky summary's offset has to clear
-     that bar too, or it sticks right underneath it instead of at the visible top. */
-  .ce-side{top:calc(78px + .5rem);max-height:calc(100dvh - 78px - 1rem);}
+/* Floating Net Cash bar (mobile only) — a plain position:fixed bar pinned to the bottom of
+   the screen, entirely outside .ce-layout's grid, so it has no interaction with .ce-side's
+   layout at all. Shows the live Net Cash total (mirrored by calcCashNet(), the same
+   function that already fills #cm-net-cash) while the long form above is being filled in. */
+.ce-floating-net{display:none;position:fixed;left:0;right:0;bottom:0;z-index:300;background:linear-gradient(135deg,var(--navy-bg),var(--navy3));color:#fff;padding:.65rem 1.1rem calc(.65rem + env(safe-area-inset-bottom,0px));align-items:center;justify-content:space-between;box-shadow:0 -4px 14px rgba(0,0,0,.2);}
+.ce-floating-net span{font-size:.76rem;font-weight:700;opacity:.85;}
+.ce-floating-net b{font-size:1.1rem;color:var(--amber2,#fbbf24);white-space:nowrap;}
+@media(max-width:1000px){
+  .ce-floating-net.show{display:flex;}
+  /* Leave room at the bottom of the entry tab so the fixed bar never permanently covers
+     the last section's fields or the Save/handover buttons. */
+  #cash-maintab-content-entry{padding-bottom:calc(3.4rem + env(safe-area-inset-bottom,0px));}
 }
 .ce-sec{--ce-c:var(--navy3,#2563eb);background:var(--surface);border:1.5px solid var(--border);border-left:5px solid var(--ce-c);border-radius:14px;overflow:hidden;}
 .ce-sec.ce-green{--ce-c:#16a34a;}.ce-sec.ce-amber{--ce-c:#d97706;}.ce-sec.ce-violet{--ce-c:#7c3aed;}
@@ -3017,6 +3026,10 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         </div>
       </div>
       <div id="cash-maintab-content-entry" class="tab-content show">
+      <!-- Mobile-only floating Net Cash bar — plain position:fixed, lives outside .ce-layout's
+           grid entirely (see .ce-floating-net's CSS comment for why). Shown/hidden by JS
+           (switchCashMainTab / initCashSection) only while this tab is the active one. -->
+      <div class="ce-floating-net" id="ceFloatingNetCash"><span>✅ Net Cash</span><b id="cm-net-cash-float">LKR 0.00</b></div>
       <!-- Pending Handovers Card — visible for Admin/Manager only, shown when skipped notifications exist -->
       <div class="card" id="pendingHandoversCard" style="margin-bottom:1.2rem;display:none;">
         <div class="card-head" style="background:linear-gradient(135deg,#fffbea,#fef3c7);border-bottom:2px solid #fde68a;">
@@ -14018,6 +14031,7 @@ function switchCashMainTab(tab) {
   $(`cash-maintab-${tab}`)?.classList.add('active');
   $(`cash-maintab-content-${tab}`)?.classList.add('show');
   DB.cashMainTab = tab;
+  if ($('ceFloatingNetCash')) $('ceFloatingNetCash').classList.toggle('show', tab === 'entry');
   if (tab === 'expenses') renderExpenseTracker();
   else if (tab === 'disposal') renderCashLog();
 }
@@ -16387,6 +16401,7 @@ function initCashSection() {
   if (isCashier()) {
     document.querySelectorAll('#cashSection > .tab-content').forEach(t => t.classList.remove('show'));
     $('cash-maintab-content-entry')?.classList.add('show');
+    if ($('ceFloatingNetCash')) $('ceFloatingNetCash').classList.add('show');
   } else {
     switchCashMainTab(DB.cashMainTab || 'entry');
   }
@@ -20373,6 +20388,7 @@ function calcCashNet() {
   if($('cm-total-bank'))$('cm-total-bank').textContent = fmt(totalBank);
   if($('cm-total-exp'))$('cm-total-exp').textContent = fmt(totalExp);
   if($('cm-net-cash'))$('cm-net-cash').textContent = fmt(netCash);
+  if($('cm-net-cash-float'))$('cm-net-cash-float').textContent = fmt(netCash);   // mobile floating bar — see .ce-floating-net
   [['cs-cash',cash],['cs-adv',totalAdv],['cs-purchase',totalPurchase],['cs-creditpay',totalCreditPay],['cs-bank',totalBank],['cs-exp',totalExp]].forEach(([id,v])=>{ if($(id)) $(id).textContent = fmt(v); });
 }
 
