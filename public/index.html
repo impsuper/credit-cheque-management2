@@ -3006,6 +3006,17 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           📅 Today + 2 days back only. Edit / Delete requires Admin.
         </div>
       </div>
+      <!-- Cash Management sub-tabs (Admin/Manager only — Cashier never sees more than one of
+           these cards anyway, per initCashSection's existing per-role hiding, so the tab bar
+           itself stays hidden for Cashier and the "entry" tab-content is just always shown). -->
+      <div class="card" id="cashMainTabBarCard" style="margin-bottom:1.2rem;">
+        <div class="tab-bar">
+          <div class="tab active" onclick="switchCashMainTab('entry')" id="cash-maintab-entry">💰 Daily Cash Entry</div>
+          <div class="tab" onclick="switchCashMainTab('expenses')" id="cash-maintab-expenses">📤 Expense Tracker</div>
+          <div class="tab" onclick="switchCashMainTab('disposal')" id="cash-maintab-disposal">📥 Cash Disposal Log</div>
+        </div>
+      </div>
+      <div id="cash-maintab-content-entry" class="tab-content show">
       <!-- Pending Handovers Card — visible for Admin/Manager only, shown when skipped notifications exist -->
       <div class="card" id="pendingHandoversCard" style="margin-bottom:1.2rem;display:none;">
         <div class="card-head" style="background:linear-gradient(135deg,#fffbea,#fef3c7);border-bottom:2px solid #fde68a;">
@@ -3184,6 +3195,8 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           </div>
         </div>
       </div>
+      </div><!-- /cash-maintab-content-entry -->
+      <div id="cash-maintab-content-expenses" class="tab-content">
       <div class="card" id="expenseTrackerCard" style="margin-top:1.2rem;">
         <div class="card-head">
           <div class="card-title">📤 Expense Tracker</div>
@@ -3199,9 +3212,11 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             </div>
             <div id="et-cat-list"></div>
           </div>
-          <!-- Admin only: standalone expense entry (never touches Net Cash / Daily Sale) -->
+          <!-- Admin + Manager: standalone expense entry (never touches Net Cash / Daily Sale).
+               Admin saves it directly; Manager can only Temp Save — it then waits in the
+               Pending Expenses queue below for Admin to Approve (or Delete). -->
           <div id="et-admin-add" style="display:none;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed var(--border);">
-            <p style="font-weight:700;color:var(--navy);margin-bottom:.2rem;">➕ Add Expense (Admin)</p>
+            <p style="font-weight:700;color:var(--navy);margin-bottom:.2rem;" id="et-add-title">➕ Add Expense</p>
             <p style="font-size:.78rem;color:var(--muted);margin-bottom:.6rem;">මේක Cash Entry එකකට සම්බන්ධ නැහැ — Daily Sale / Net Cash Calculation එකට කිසිම බලපෑමක් කරන්නේ නෑ, Expense Tracker + P&amp;L එකට විතරක් යයි.</p>
             <div class="form-row">
               <div class="form-group"><label>📅 Date</label><input type="date" id="ea-date"></div>
@@ -3209,7 +3224,13 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
               <div class="form-group"><label>💰 Amount (LKR)</label><input type="number" id="ea-amount" placeholder="0.00" step="0.01" min="0"></div>
               <div class="form-group"><label>📝 Note (optional)</label><input type="text" id="ea-note" placeholder="Note..."></div>
             </div>
-            <button type="button" class="btn btn-green btn-sm" onclick="saveExpenseRecord()">💾 Save Expense</button>
+            <button type="button" class="btn btn-green btn-sm" id="et-add-save-btn" style="display:none;" onclick="saveExpenseRecord()">💾 Save Expense</button>
+            <button type="button" class="btn btn-yellow btn-sm" id="et-add-tempsave-btn" style="display:none;" onclick="tempSaveExpenseRecord()">🕓 Temp Save (Admin Approve කරයි)</button>
+            <!-- Admin: every manager's pending submissions, with Approve/Delete. Manager: just their own, with Delete only (to retract a mistake). -->
+            <div id="et-pending-wrap" style="display:none;margin-top:1.1rem;">
+              <p style="font-weight:700;color:#92400e;margin-bottom:.5rem;">⏳ Pending Expenses <span id="et-pending-badge" class="badge badge-yellow">0</span></p>
+              <div id="et-pending-list"></div>
+            </div>
             <div id="et-recent-records" style="margin-top:1rem;"></div>
           </div>
           <!-- Admin + Manager: tracker report -->
@@ -3220,6 +3241,8 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           </table></div>
         </div>
       </div>
+      </div><!-- /cash-maintab-content-expenses -->
+      <div id="cash-maintab-content-disposal" class="tab-content">
       <div class="card" id="cashLogCard" style="margin-top:1.2rem;">
         <div class="card-head">
           <div class="card-title">📤 Cash Disposal Log</div>
@@ -3300,6 +3323,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           <button class="btn btn-ghost btn-sm" onclick="showSection('reports')">📤 View Full Disposal Log →</button>
         </div>
       </div>
+      </div><!-- /cash-maintab-content-disposal -->
     </div>
 
     <!-- DAILY SUMMARY -->
@@ -4714,6 +4738,10 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
       <div class="notif-pref-row">
         <div class="notif-pref-label"><span class="npi">🏦</span><div><strong>Card Machine — Min. Transaction</strong><div class="npd">මාසයේ දින 15, 20, 25, 28 — Card Machine එකට 🎯 මාසික අවම Transaction එකට නොගිය බැංකු තියෙනවා නම්</div></div></div>
         <label class="np-switch"><input type="checkbox" id="np-bankMinTxn" onchange="saveNotifPref('bankMinTxn', this.checked)"><span class="np-slider"></span></label>
+      </div>
+      <div class="notif-pref-row">
+        <div class="notif-pref-label"><span class="npi">⏳</span><div><strong>Pending Expense (Manager Temp Save)</strong><div class="npd">Manager කෙනෙක් Expense Tracker එකේ Expense එකක් Temp Save කළ විට</div></div></div>
+        <label class="np-switch"><input type="checkbox" id="np-expensePending" onchange="saveNotifPref('expensePending', this.checked)"><span class="np-slider"></span></label>
       </div>
       <div class="notif-pref-row">
         <div class="notif-pref-label"><span class="npi">📝</span><div><strong>To-Do Reminders (Push)</strong><div class="npd">To-Do එකක early reminder / due වෙලාවට, සහ ඉවර නොකළ ඒවා දිනපතා උදේ</div></div></div>
@@ -7729,7 +7757,7 @@ function notifyChequeHandLevel(owner) {
   }
 }
 
-const NOTIF_PREF_KEYS = ['cash', 'cheque', 'credit', 'payment', 'chequeDue', 'reload', 'advance', 'supplier', 'disposal', 'chequeLow', 'salary', 'todo', 'bankMinTxn'];
+const NOTIF_PREF_KEYS = ['cash', 'cheque', 'credit', 'payment', 'chequeDue', 'reload', 'advance', 'supplier', 'disposal', 'chequeLow', 'salary', 'todo', 'bankMinTxn', 'expensePending'];
 
 async function openNotifSettings() {
   if (!isAdmin()) { toast('⚠️ Admin only', 'red'); return; }
@@ -13984,6 +14012,16 @@ function initReportsSection() {
   switchReportsTab(DB.reportsTab || 'sales');
 }
 
+function switchCashMainTab(tab) {
+  document.querySelectorAll('#cashMainTabBarCard .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#cashSection > .tab-content').forEach(t => t.classList.remove('show'));
+  $(`cash-maintab-${tab}`)?.classList.add('active');
+  $(`cash-maintab-content-${tab}`)?.classList.add('show');
+  DB.cashMainTab = tab;
+  if (tab === 'expenses') renderExpenseTracker();
+  else if (tab === 'disposal') renderCashLog();
+}
+
 /* ===== SORT PILLS (mobile) ===== */
 function setSortPill(section, col) {
   const state = DB.sortState[section];
@@ -16340,6 +16378,17 @@ function initCashSection() {
     } else {
       cashierSel.disabled = false;
     }
+  }
+  // Sub-tabs (Daily Cash Entry / Expense Tracker / Cash Disposal Log) are Admin/Manager
+  // only — Cashier only ever has the Entry card to look at anyway (every other card below
+  // already hides itself for Cashier), so just force the 'entry' tab-content visible and
+  // skip showing the tab bar at all, rather than making Cashier pick a tab with nothing in it.
+  if ($('cashMainTabBarCard')) $('cashMainTabBarCard').style.display = isCashier() ? 'none' : '';
+  if (isCashier()) {
+    document.querySelectorAll('#cashSection > .tab-content').forEach(t => t.classList.remove('show'));
+    $('cash-maintab-content-entry')?.classList.add('show');
+  } else {
+    switchCashMainTab(DB.cashMainTab || 'entry');
   }
   // Hide history & disposal log for cashier; show handover buttons
   if ($('cashHistCard')) $('cashHistCard').style.display = isCashier() ? 'none' : '';
@@ -19867,15 +19916,112 @@ function renderExpenseTracker() {
       <td>${fmt(r.allTime)}</td>
     </tr>`).join('') : `<tr><td colspan="4" class="no-data">No categories yet</td></tr>`;
   }
-  const can = canManageExpenseCategories();
+  const can = canManageExpenseCategories();          // Admin — manage categories + save expenses directly
+  const canAdd = can || isManager();                  // Admin OR Manager — the Add Expense form itself
   if ($('et-admin-cats')) $('et-admin-cats').style.display = can ? '' : 'none';
-  if ($('et-admin-add')) $('et-admin-add').style.display = can ? '' : 'none';
-  if (can) {
-    renderExpenseCategoryManageList();
+  if ($('et-admin-add')) $('et-admin-add').style.display = canAdd ? '' : 'none';
+  if ($('et-add-title')) $('et-add-title').textContent = can ? '➕ Add Expense' : '➕ Add Expense (Temp Save — Admin Approve කරයි)';
+  if ($('et-add-save-btn')) $('et-add-save-btn').style.display = can ? '' : 'none';
+  if ($('et-add-tempsave-btn')) $('et-add-tempsave-btn').style.display = (canAdd && !can) ? '' : 'none';
+  if ($('et-recent-records')) $('et-recent-records').style.display = can ? '' : 'none';
+  if (can) renderExpenseCategoryManageList();
+  if (canAdd) {
     populateExpenseRecordCategorySelect();
-    renderRecentExpenseRecords();
     if ($('ea-date') && !$('ea-date').value) $('ea-date').value = today();
+    renderPendingExpenseQueue();
   }
+  if (can) renderRecentExpenseRecords();
+}
+
+// Manager: Temp Save into the Pending Expenses queue — NOT a real expenseRecord yet, so it
+// has zero effect anywhere (Net Cash, P&L, Tracker totals) until Admin approves it below.
+function getPendingExpenseRecords() {
+  const admin = getUserByUsername('admin');
+  return (admin && Array.isArray(admin.pendingExpenseRecords)) ? admin.pendingExpenseRecords : [];
+}
+function savePendingExpenseRecords(list) {
+  const admin = getUserByUsername('admin');
+  if (!admin) { toast('⚠️ Admin account not found', 'red'); return false; }
+  admin.pendingExpenseRecords = list;
+  syncUser(admin);
+  return true;
+}
+function tempSaveExpenseRecord() {
+  if (!isManager()) { toast('⚠️ Manager only', 'red'); return; }
+  const date = $('ea-date')?.value || '';
+  const categoryId = $('ea-cat')?.value || '';
+  const amount = Number($('ea-amount')?.value) || 0;
+  const note = ($('ea-note')?.value || '').trim();
+  if (!date) { toast('⚠️ Date එකක් තෝරන්න', 'red'); return; }
+  if (!categoryId) { toast('⚠️ Category එකක් තෝරන්න', 'red'); return; }
+  if (amount <= 0) { toast('⚠️ Amount එකක් ඇතුළත් කරන්න', 'red'); return; }
+  const list = getPendingExpenseRecords();
+  list.push({ id: 'pe' + uid(), date, categoryId, amount, note, submittedBy: DB.currentUsername || '', submittedByName: DB.currentUser?.name || DB.currentUsername || '', submittedAt: new Date().toISOString() });
+  if (!savePendingExpenseRecords(list)) return;
+  logActivity('EXPENSE_TEMP_SAVE', `${expenseCategoryNameById(categoryId)}: ${fmt(amount)}${note ? ' (' + note + ')' : ''}`);
+  // Admin-only audience here, so a single queuePushEvent is enough — pairing it with
+  // mgrAlert('admin', ...) too would duplicate Admin's in-app notification (same bug/fix
+  // as runDailySyncCheck's Admin/Manager split — see the big comment there).
+  const title = `⏳ Pending Expense — ${expenseCategoryNameById(categoryId)} ${fmt(amount)}`;
+  const body = `${DB.currentUser?.name || DB.currentUsername || 'Manager'} Temp Save කළා — Expense Tracker > Pending Expenses එකේ Approve/Delete කරන්න.`;
+  queuePushEvent('expensePending', title, body);
+  toast('🕓 Temp Save කළා — Admin review කරලා Approve කරයි', 'green');
+  if ($('ea-amount')) $('ea-amount').value = '';
+  if ($('ea-note')) $('ea-note').value = '';
+  renderExpenseTracker();
+}
+// Admin: turns a Manager's pending submission into a real expenseRecord — exactly as if
+// Admin had typed it in directly, so it's still fully isolated from Net Cash / Daily Sale.
+function approveExpenseRecord(id) {
+  if (!canManageExpenseCategories()) { toast('⚠️ Admin only', 'red'); return; }
+  const pending = getPendingExpenseRecords();
+  const idx = pending.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const item = pending[idx];
+  const finalList = getExpenseRecords();
+  finalList.push({ id: 'er' + uid(), date: item.date, categoryId: item.categoryId, amount: item.amount, note: item.note, createdBy: item.submittedBy, createdAt: new Date().toISOString(), approvedBy: DB.currentUsername || '' });
+  if (!saveExpenseRecords(finalList)) return;
+  pending.splice(idx, 1);
+  savePendingExpenseRecords(pending);
+  logActivity('EXPENSE_APPROVE', `${item.submittedByName || item.submittedBy} · ${expenseCategoryNameById(item.categoryId)}: ${fmt(item.amount)}`);
+  toast('✅ Approved & Saved');
+  renderExpenseTracker();
+}
+// Admin can delete anyone's pending submission; Manager can only delete their own (to
+// retract a mistake before Admin sees it, or after, before it's approved).
+function deletePendingExpenseRecord(id) {
+  const pending = getPendingExpenseRecords();
+  const item = pending.find(x => x.id === id);
+  if (!item) return;
+  if (!canManageExpenseCategories() && item.submittedBy !== DB.currentUsername) { toast('⚠️ ඔබට වෙනත් අයෙකුගේ Pending Expense Delete කළ නොහැක', 'red'); return; }
+  if (!confirm('මේ Pending Expense එක delete කරනවාද?')) return;
+  savePendingExpenseRecords(pending.filter(x => x.id !== id));
+  logActivity('EXPENSE_PENDING_DELETE', `${item.submittedByName || item.submittedBy} · ${expenseCategoryNameById(item.categoryId)}: ${fmt(item.amount)}`);
+  renderExpenseTracker();
+}
+function renderPendingExpenseQueue() {
+  const host = $('et-pending-list');
+  if (!host) return;
+  const can = canManageExpenseCategories();
+  const all = getPendingExpenseRecords();
+  const list = (can ? all : all.filter(r => r.submittedBy === DB.currentUsername))
+    .slice().sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
+  if ($('et-pending-badge')) $('et-pending-badge').textContent = String(list.length);
+  if ($('et-pending-wrap')) $('et-pending-wrap').style.display = list.length ? '' : 'none';
+  host.innerHTML = list.map(r => `
+    <div style="border:1px solid #fde68a;background:#fffbeb;border-radius:12px;padding:.85rem 1rem;margin-bottom:.7rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;margin-bottom:.4rem;">
+        <div>
+          <span style="font-weight:700;color:#92400e;">📅 ${escHtml(r.date)}</span>
+          ${can ? `<span style="font-size:.72rem;color:var(--muted);margin-left:.5rem;">👤 ${escHtml(r.submittedByName || r.submittedBy)}</span>` : ''}
+        </div>
+        <div style="display:flex;gap:.4rem;">
+          ${can ? `<button class="btn btn-green btn-sm" onclick="approveExpenseRecord('${escHtml(r.id)}')">✅ Approve &amp; Save</button>` : ''}
+          <button class="btn btn-red btn-sm" onclick="deletePendingExpenseRecord('${escHtml(r.id)}')">🗑️ Delete</button>
+        </div>
+      </div>
+      <div style="font-size:.85rem;color:var(--text);">🏷️ ${escHtml(expenseCategoryNameById(r.categoryId))} — <b>${fmt(r.amount)}</b>${r.note ? ' · ' + escHtml(r.note) : ''}</div>
+    </div>`).join('');
 }
 
 // ---- Expense helpers (understand old PB/SDB/Other entries AND new bank/other entries) ----
@@ -24180,7 +24326,7 @@ restoreSidebarState();
 (function(){
 var ALR_COL='cms_alerts',CHAT_COL='cms_chat',SRV=[],ALR=[],unsubs=[],CHAT=[],chatUnsub=null,curThread=null,stick=true,REFS={};
 var ME=function(){return DB.currentUsername};
-Object.assign(NOTIF_ICON,{syncCheck:'🔧',todo:'📝',todoDone:'✅',chat:'💬',cashIn:'💵',chequeBook:'🧾',reminder:'⏰',attendance:'🗓️',noteShared:'🗒️',bankMinTxn:'🏦'});
+Object.assign(NOTIF_ICON,{syncCheck:'🔧',todo:'📝',todoDone:'✅',chat:'💬',cashIn:'💵',chequeBook:'🧾',reminder:'⏰',attendance:'🗓️',noteShared:'🗒️',bankMinTxn:'🏦',expensePending:'⏳'});
 var ms=function(c){return c&&c.toDate?c.toDate().getTime():(c?new Date(c).getTime():0)};
 var fmtT=function(c){var m=ms(c);return m?new Date(m).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''};
 var mgrs=function(){return DB.users.filter(function(u){return u.role==='manager'||u.role==='user'})};
