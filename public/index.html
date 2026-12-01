@@ -17180,9 +17180,11 @@ async function renderAnalytics() {
 
   const entries = getFilteredEntries();
 
-  // KPI tiles always reflect the current calendar month, regardless of the Year/Month filter below
-  const curMonth = new Date().toISOString().slice(0,7);
-  const kpiEntries = getAllCashEntries().filter(e=>(e.date||'').slice(0,7)===curMonth);
+  // KPI tiles follow the same Year/Month filter as everything else on this page — they used
+  // to be hardcoded to "whatever the current calendar month is" regardless of the filter
+  // below, which made it look like there was no way to see past months' numbers at all
+  // (changing the filter only ever moved the charts further down, never these tiles).
+  const kpiEntries = entries;
 
   const totSales   = kpiEntries.reduce((a,e)=>a+(Number(e.totalSales)||0),0);
   const totNet     = kpiEntries.reduce((a,e)=>a+(Number(e.netCash)||0),0);
@@ -17194,9 +17196,17 @@ async function renderAnalytics() {
   const totCredit  = kpiEntries.reduce((a,e)=>a+(Number(e.creditSales)||0),0);
   const days       = [...new Set(kpiEntries.map(e=>e.date).filter(Boolean))].length;
 
-  const [curY,curM] = curMonth.split('-');
-  const curMonthLabel = new Date(Number(curY),Number(curM)-1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  if($('sa-kpi-scope-label'))$('sa-kpi-scope-label').textContent = `📅 This Month · ${curMonthLabel}`;
+  // Scope label now describes whatever is actually selected (month+year / year only / all
+  // years) instead of always saying "This Month" while silently showing a different period.
+  let scopeLabel;
+  if (yr && mo) {
+    scopeLabel = new Date(Number(yr), Number(mo) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  } else if (yr) {
+    scopeLabel = `Year ${yr}`;
+  } else {
+    scopeLabel = 'All Years';
+  }
+  if($('sa-kpi-scope-label'))$('sa-kpi-scope-label').textContent = `📅 ${scopeLabel}`;
 
   const kpiEl = $('sa-kpi-row');
   if (kpiEl) kpiEl.innerHTML = [
