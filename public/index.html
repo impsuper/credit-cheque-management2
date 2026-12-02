@@ -253,6 +253,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .auth-logo h2{font-size:1.5rem;color:var(--navy);margin-top:.5rem;}
 .auth-logo p{color:var(--muted);font-size:.9rem;}
 .form-group{margin-bottom:1.2rem;}
+.ch-link-credit-list{max-height:180px;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;padding:.5rem .7rem;background:var(--surface);}
+.ch-link-credit-list label{display:flex;align-items:center;gap:.5rem;padding:.4rem 0;font-size:.85rem;border-bottom:1px solid var(--border);cursor:pointer;}
+.ch-link-credit-list label:last-child{border-bottom:none;}
+.ch-link-credit-list .no-data{font-size:.82rem;color:var(--muted);padding:.3rem 0;}
 .form-group label{display:block;font-weight:600;margin-bottom:.4rem;color:var(--text);font-size:.88rem;}
 .form-group input,.form-group select,.form-group textarea{width:100%;padding:.75rem 1rem;border:2px solid var(--border);border-radius:8px;font-size:.95rem;transition:all .2s;background:var(--surface);color:var(--text);}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
@@ -527,6 +531,10 @@ tr:hover td{background:var(--surface-2);}
 
 /* ===== SALES ANALYTICS ===== */
 .sa-filter-bar{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.5rem;background:var(--surface-2);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.sa-month-stepper{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:.3rem .4rem;}
+.sa-month-stepper-label{font-weight:700;color:var(--navy);font-size:.9rem;min-width:9.5em;text-align:center;}
+.sa-month-stepper .btn:disabled{opacity:.35;cursor:not-allowed;}
+#sa-all-years-btn.active{background:var(--navy3,#2563eb);color:#fff;border-color:transparent;}
 .sa-filter-bar select,.sa-filter-bar input{padding:.45rem .8rem;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;background:var(--surface);color:var(--text);}
 .sa-charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;padding:1.5rem;}
 @media(max-width:900px){.sa-charts-grid{grid-template-columns:1fr;}}
@@ -3950,12 +3958,20 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
       <div class="sa-kpi-header"><span id="sa-kpi-scope-label">📅 This Month</span></div>
       <div class="sa-kpi-grid" id="sa-kpi-row"></div>
 
-      <!-- Filter bar -->
+      <!-- Filter bar — ◀/▶ steps one month at a time (year rolls over automatically); the
+           underlying Year/Month <select> elements are kept (hidden) exactly as before so
+           every function that reads $('sa-year')/$('sa-month') keeps working unchanged. -->
       <div class="card" style="margin-bottom:1.2rem;">
         <div class="sa-filter-bar">
           <span style="font-weight:700;font-size:.88rem;color:var(--navy);">📅 Filter:</span>
-          <select id="sa-year" onchange="renderAnalytics()"></select>
-          <select id="sa-month" onchange="renderAnalytics()">
+          <div class="sa-month-stepper">
+            <button type="button" class="btn btn-ghost btn-sm" id="sa-month-prev-btn" onclick="saStepMonth(-1)" title="පෙර මාසය">◀</button>
+            <span id="sa-month-label" class="sa-month-stepper-label">—</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="sa-month-next-btn" onclick="saStepMonth(1)" title="ඊළඟ මාසය">▶</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="sa-all-years-btn" onclick="saShowAllYears()">📊 All Years</button>
+          <select id="sa-year" onchange="renderAnalytics()" style="display:none;"></select>
+          <select id="sa-month" onchange="renderAnalytics()" style="display:none;">
             <option value="">All Months</option>
             <option value="01">January</option><option value="02">February</option>
             <option value="03">March</option><option value="04">April</option>
@@ -3964,7 +3980,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             <option value="09">September</option><option value="10">October</option>
             <option value="11">November</option><option value="12">December</option>
           </select>
-          <button class="btn btn-ghost btn-sm" onclick="resetAnalyticsFilter()">✕ Reset</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetAnalyticsFilter()">✕ Reset (This Month)</button>
         </div>
       </div>
 
@@ -4400,9 +4416,13 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         </div>
       </div>
       <div class="form-group" id="ch-link-credit-wrap" style="display:none;">
-        <label>🔗 Link to Credit Bill</label>
-        <select id="ch-link-credit"><option value="">— No link —</option></select>
-        <div style="font-size:.78rem;color:var(--muted);margin-top:.4rem;">⚡ Mark as Cleared → linked credit bill auto-settles</div>
+        <label>🔗 Link to Credit Bill(s)</label>
+        <div id="ch-link-credit-list" class="ch-link-credit-list"></div>
+        <div id="ch-link-credit-sum-row" style="display:none;margin-top:.5rem;font-size:.82rem;">
+          <span style="color:var(--muted);">Selected bills total: </span><b id="ch-link-credit-sum">LKR 0.00</b>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-left:.5rem;" onclick="chFillAmountFromLinkedCredits()">🧮 Use as Amount</button>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:.4rem;">⚡ මේ cheque එක save කරගමන්ම තෝරපු bill(s) ටික auto-settle වෙනවා. එකම supplier ගේ bills 2ක් හෝ වැඩි ගානක් තෝරලා, Amount එකේ ඒවායේ එකතුවම (හෝ ඕන ප්‍රමාණයක්) type කරන්න — cheque එක පිළිවෙළින් ඒ bills settle කරනවා.</div>
       </div>
       <div class="form-group">
         <label>📝 Notes</label>
@@ -6444,10 +6464,35 @@ async function scanChequePaymentGaps() {
 
   for (const owner of DB.users) {
     for (const ch of (owner.cheques || [])) {
-      if (!ch.linkedCreditId) continue;
+      const linkedIds = chequeLinkedCreditIds(ch);
+      if (!linkedIds.length) continue;
       const amt = Number(ch.amount) || 0;
       if (amt <= 0) continue;
-      const credit = (owner.credits || []).find(x => x.id === ch.linkedCreditId);
+      // Combined cheque — settles 2+ bills of the same supplier. The precise per-bill split
+      // (see autoSettleLinkedCredit) isn't worth re-deriving here just to check it; the
+      // simpler and just-as-useful question is "does the TOTAL settled across every linked
+      // bill add up to the cheque's amount". The gap, if any, is still reported against the
+      // first linked bill (same shape the UI already expects), balance-checked against the
+      // sum of every linked bill so a combined cheque isn't flagged as overpaying one bill
+      // just because the money was correctly spread across several.
+      if (linkedIds.length > 1) {
+        const linkedCredits = linkedIds.map(id => (owner.credits || []).find(x => x.id === id));
+        if (linkedCredits.some(c => !c)) {
+          gaps.push({ kind: 'cheque', entry: ch, row: ch, creditOwner: null, chequeOwner: owner, credit: null, missing: amt, reason: 'CREDIT_NOT_FOUND' });
+          continue;
+        }
+        const marker = chequeSettleMarker(ch);
+        const totalLinkedAmt = linkedCredits.reduce((sum, credit) => sum + (credit.payments || [])
+          .filter(p => p.chequeId === ch.id || (!p.chequeId && p.note === marker))
+          .reduce((s, p) => s + (Number(p.amount) || 0), 0), 0);
+        if (Math.abs(totalLinkedAmt - amt) > 0.01) {
+          const missing = amt - totalLinkedAmt;
+          const totalBalance = linkedCredits.reduce((s, c) => s + getCreditBalance(c), 0);
+          gaps.push({ kind: 'cheque', entry: ch, row: ch, creditOwner: owner, chequeOwner: owner, credit: linkedCredits[0], missing, wouldOverpay: missing > totalBalance + 0.01 });
+        }
+        continue;
+      }
+      const credit = (owner.credits || []).find(x => x.id === linkedIds[0]);
       if (!credit) {
         // chequeOwner is kept even here (unlike creditOwner, which is genuinely
         // unknown) so the "manually fix" guidance can still offer a direct
@@ -11118,7 +11163,7 @@ function buildSupplierPurchaseHistoryItems(data) {
     const bal = Math.max(0, getCreditBalance(c));
     // A cheque linked to this bill reduces the balance the moment it is added,
     // even while still pending. Show its due date until it actually clears.
-    const pendingChq = cheques.filter(ch => ch.linkedCreditId === c.id && ch.status === 'pending' && ch.dueDate)
+    const pendingChq = cheques.filter(ch => chequeLinksCredit(ch, c.id) && ch.status === 'pending' && ch.dueDate)
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     let statusHtml, statusSort;
     if (pendingChq.length) {
@@ -12756,7 +12801,8 @@ function openModal(id) {
     $('ch-notes').value = '';
     $('ch-status').value = 'pending';
     if($('ch-link-credit-wrap'))$('ch-link-credit-wrap').style.display='none';
-    if($('ch-link-credit'))$('ch-link-credit').value='';
+    if($('ch-link-credit-list'))$('ch-link-credit-list').innerHTML='';
+    if($('ch-link-credit-sum-row'))$('ch-link-credit-sum-row').style.display='none';
     clearSupSelection('ch');
     const nextNum = (DB.currentUser.counters?.cheque || 0) + 1;
     $('ch-entry-id').value = 'CHQ' + String(nextNum).padStart(4, '0');
@@ -14482,7 +14528,17 @@ function editCheque(id, ownerUsername) {
   if ($('ch-book-wrap')) $('ch-book-wrap').style.display = 'none';
   if ($('ch-manual-wrap')) $('ch-manual-wrap').style.display = '';
   const sup = (owner.suppliers || []).find(s => s.id === c.supplierId);
-  if (sup) { selectSupplier('ch', sup.id, sup.name, owner.username); setTimeout(()=>{ if($('ch-link-credit'))$('ch-link-credit').value=c.linkedCreditId||''; },60); }
+  if (sup) {
+    selectSupplier('ch', sup.id, sup.name, owner.username);
+    const linkedIds = chequeLinkedCreditIds(c);
+    setTimeout(() => {
+      linkedIds.forEach(id => {
+        const cb = document.querySelector(`#ch-link-credit-list input[value="${CSS.escape(id)}"]`);
+        if (cb) cb.checked = true;
+      });
+      chUpdateLinkedCreditSum();
+    }, 60);
+  }
   $('chequeModal').classList.add('show');
 }
 
@@ -14495,17 +14551,22 @@ async function delCheque(id, ownerUsername) {
   const owner = getTargetUser(ownerUsername);
   if (!owner) return;
   const _dch=(owner.cheques||[]).find(c=>c.id===id);
-  // If this cheque auto-settled a linked credit, undo that payment too — otherwise
-  // the credit would stay short by that amount with no cheque left to account for it.
-  if (_dch?.linkedCreditId) {
+  // If this cheque auto-settled one or more linked credits, undo EVERY one of those
+  // payments too — otherwise those bills would stay short with no cheque left to
+  // account for the money (see chequeLinkedCreditIds for why this covers both the
+  // single-bill legacy field and the newer multi-bill combined-cheque array).
+  const _dchLinkedIds = _dch ? chequeLinkedCreditIds(_dch) : [];
+  if (_dchLinkedIds.length) {
     const marker = `Auto: Cheque ${_dch.number||_dch.entryId} cleared`;
-    await applyCreditPaymentsChange(owner, _dch.linkedCreditId, payments => {
-      const pIdx = payments.findIndex(p => p.note === marker);
-      if (pIdx === -1) return payments;
-      const copy = payments.slice();
-      copy.splice(pIdx, 1);
-      return copy;
-    });
+    for (const creditId of _dchLinkedIds) {
+      await applyCreditPaymentsChange(owner, creditId, payments => {
+        const pIdx = payments.findIndex(p => p.note === marker);
+        if (pIdx === -1) return payments;
+        const copy = payments.slice();
+        copy.splice(pIdx, 1);
+        return copy;
+      });
+    }
   }
   // If this cheque was issued from the manager's-hand pool, free that cheque number back up so it
   // can be selected again for a future cheque — together with removing it from `cheques`, in one
@@ -14937,7 +14998,15 @@ async function saveCheque() {
     supplierId: supId,
     number: $('ch-num').value,
     bank: $('ch-bank').value || '',
-    linkedCreditId: $('ch-link-credit')?.value || '',
+    // linkedCreditId stays the FIRST selected bill — every other place in the app that just
+    // checks "is this cheque settling a credit bill, yes/no" (P&L, purchase reports, sync
+    // check's !linkedCreditId filters, etc.) only ever needs that truthy/falsy check, so it
+    // keeps working unchanged whether 1 or several bills are linked. linkedCreditIds carries
+    // the FULL list for the few places that actually need to know every bill (settling
+    // payments, undoing them, and finding which cheque(s) settled a given bill — see
+    // chequeLinkedCreditIds / chequeLinksCredit above).
+    linkedCreditId: (getSelectedLinkedCreditIds()[0]) || '',
+    linkedCreditIds: getSelectedLinkedCreditIds(),
     amount,
     dueDate: $('ch-due').value,
     status: newChequeStatus,
@@ -17114,29 +17183,81 @@ async function getArchivedPeriodKeys() {
   }
 }
 
-async function initAnalytics() {
-  // Populate year filter — includes years that exist only in the archive
-  // (fully-archived years would otherwise silently disappear from the list).
+// Every year that has data (live or archived) PLUS the real current year, so "this month" is
+// always a selectable option even for a business's very first month, before anything's saved.
+async function saBuildYearList(keepSelected) {
   const liveYears = new Set(getAllCashEntries().map(e=>(e.date||'').slice(0,4)).filter(Boolean));
   const archivedKeys = await getArchivedPeriodKeys();
   archivedKeys.forEach(pk => liveYears.add(pk.slice(0,4)));
+  liveYears.add(String(new Date().getFullYear()));
   const years = [...liveYears].sort().reverse();
   const sel = $('sa-year');
   if (sel) {
-    const cur = sel.value;
+    const cur = keepSelected ? sel.value : '';
     sel.innerHTML = '<option value="">All Years</option>' + years.map(y=>`<option value="${y}"${y===cur?'selected':''}>${y}</option>`).join('');
-    if (!cur && years.length) sel.value = years[0];
+    if (cur) sel.value = cur;
   }
+  return years;
+}
+
+async function initAnalytics() {
+  await saBuildYearList(false);
+  // Opens on the real current month by default (per the system clock) — not just "whichever
+  // year happens to have the most recent data" — so a brand-new month with zero entries yet
+  // still shows correctly as the starting point, and ◀ steps back from there into real data.
+  const now = new Date();
+  if ($('sa-year')) $('sa-year').value = String(now.getFullYear());
+  if ($('sa-month')) $('sa-month').value = String(now.getMonth() + 1).padStart(2, '0');
   renderAnalytics();
 }
 
 async function resetAnalyticsFilter() {
-  const liveYears = new Set(getAllCashEntries().map(e=>(e.date||'').slice(0,4)).filter(Boolean));
-  const archivedKeys = await getArchivedPeriodKeys();
-  archivedKeys.forEach(pk => liveYears.add(pk.slice(0,4)));
-  const years = [...liveYears].sort().reverse();
-  if($('sa-year')) $('sa-year').value = years[0]||'';
-  if($('sa-month')) $('sa-month').value = '';
+  await saBuildYearList(false);
+  const now = new Date();
+  if ($('sa-year')) $('sa-year').value = String(now.getFullYear());
+  if ($('sa-month')) $('sa-month').value = String(now.getMonth() + 1).padStart(2, '0');
+  renderAnalytics();
+}
+
+// ===== Month stepper (◀ Month Year ▶) — replaces the old Month dropdown. The Year <select>
+// and Month <select> still exist and still hold the real filter state (renderAnalytics,
+// getFilteredEntries etc. all read them exactly as before); they're just visually hidden and
+// driven by this stepper + the "All Years" button now, instead of by hand. =====
+function saMonthLabel(yr, mo) {
+  if (!yr) return 'All Years';
+  if (!mo) return 'Year ' + yr;
+  return new Date(Number(yr), Number(mo) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
+function saUpdateMonthStepper(yr, mo, label) {
+  if ($('sa-month-label')) $('sa-month-label').textContent = label !== undefined ? label : saMonthLabel(yr, mo);
+  const now = new Date(), nowY = now.getFullYear(), nowM = now.getMonth() + 1;
+  const atRealCurrentMonth = !!(yr && mo && Number(yr) === nowY && Number(mo) === nowM);
+  if ($('sa-month-prev-btn')) $('sa-month-prev-btn').disabled = !yr || !mo;
+  if ($('sa-month-next-btn')) $('sa-month-next-btn').disabled = !yr || !mo || atRealCurrentMonth;
+  if ($('sa-all-years-btn')) $('sa-all-years-btn').classList.toggle('active', !yr);
+}
+async function saStepMonth(delta) {
+  const now = new Date();
+  let yr = Number($('sa-year')?.value) || now.getFullYear();
+  let mo = Number($('sa-month')?.value) || (now.getMonth() + 1);
+  mo += delta;
+  if (mo < 1) { mo = 12; yr -= 1; } else if (mo > 12) { mo = 1; yr += 1; }
+  const nowY = now.getFullYear(), nowM = now.getMonth() + 1;
+  if (yr > nowY || (yr === nowY && mo > nowM)) { yr = nowY; mo = nowM; }   // never step past the real current month
+  await saBuildYearList(true);   // stepping back far enough can reach a year not yet in the dropdown's option list
+  const yrSel = $('sa-year');
+  if (yrSel && ![...yrSel.options].some(o => o.value === String(yr))) {
+    const opt = document.createElement('option'); opt.value = String(yr); opt.textContent = String(yr);
+    yrSel.appendChild(opt);
+  }
+  if (yrSel) yrSel.value = String(yr);
+  if ($('sa-month')) $('sa-month').value = String(mo).padStart(2, '0');
+  renderAnalytics();
+}
+async function saShowAllYears() {
+  await saBuildYearList(false);
+  if ($('sa-year')) $('sa-year').value = '';
+  if ($('sa-month')) $('sa-month').value = '';
   renderAnalytics();
 }
 
@@ -17188,7 +17309,11 @@ async function renderAnalytics() {
 
   const totSales   = kpiEntries.reduce((a,e)=>a+(Number(e.totalSales)||0),0);
   const totNet     = kpiEntries.reduce((a,e)=>a+(Number(e.netCash)||0),0);
-  const totExp     = kpiEntries.reduce((a,e)=>a+(Number(e.expenses)||0),0);
+  // Total Expenses now reuses P&L's own totalExpenses (salaries + categorized Expense/
+  // Withdrawal rows + standalone Admin expense records) instead of e.expenses — which was
+  // actually the per-entry expense-line ARRAY, not a number, so Number(e.expenses) was
+  // always NaN→0 here and this tile silently showed LKR 0.00 no matter what.
+  const totExp     = computePL(yr, mo).totalExpenses;
   const totCash    = kpiEntries.reduce((a,e)=>a+(Number(e.totalCash)||0),0);
   const totCard    = kpiEntries.reduce((a,e)=>a+(Number(e.cardPayments)||0),0);
   const totQR      = kpiEntries.reduce((a,e)=>a+(Number(e.qrPayments)||0),0);
@@ -17207,6 +17332,7 @@ async function renderAnalytics() {
     scopeLabel = 'All Years';
   }
   if($('sa-kpi-scope-label'))$('sa-kpi-scope-label').textContent = `📅 ${scopeLabel}`;
+  saUpdateMonthStepper(yr, mo, scopeLabel);
 
   const kpiEl = $('sa-kpi-row');
   if (kpiEl) kpiEl.innerHTML = [
@@ -21374,7 +21500,7 @@ function getMonthlyPurchaseRows(monthKey, ownerFilter) {
     // "Settled by Cheque" label for money that hasn't actually landed yet. If more
     // than one cheque has settled this bill over time, prefer one that hasn't
     // cleared yet; otherwise fall back to the most recent one.
-    const linkedCheques = plData.cheques.filter(ch => ch.linkedCreditId === c.id && ch._owner === c._owner);
+    const linkedCheques = plData.cheques.filter(ch => chequeLinksCredit(ch, c.id) && ch._owner === c._owner);
     const settlingCheque = linkedCheques.find(ch => ch.status !== 'cleared') || linkedCheques[linkedCheques.length - 1];
     rows.push({ id: c.entryId || '—', date: c.date, supplier: getSupplierName(c.supplierId, c._owner), amount: Number(c.amount)||0, method: 'Credit', _owner: c._owner,
       settled: isCreditSettled(c), balance: getCreditBalance(c),
@@ -22600,33 +22726,81 @@ function restoreSidebarState() {
   } catch (e) {}
 }
 
-// ============= CHEQUE→CREDIT LINK =============
-function updateChequeCreditLink(supplierId, ownerUsername) {
+// ============= CHEQUE→CREDIT LINK (one cheque can now settle 2+ bills of the SAME supplier —
+// "same supplier" is automatic here since the checklist only ever shows that supplier's own
+// active bills, there's no separate validation needed for it) =============
+function updateChequeCreditLink(supplierId, ownerUsername, keepChecked) {
   const wrap = $('ch-link-credit-wrap');
-  const sel = $('ch-link-credit');
-  if (!wrap || !sel) return;
-  if (!supplierId) { wrap.style.display='none'; return; }
+  const list = $('ch-link-credit-list');
+  if (!wrap || !list) return;
+  const prevChecked = keepChecked ? getSelectedLinkedCreditIds() : [];
+  if (!supplierId) { wrap.style.display='none'; list.innerHTML=''; return; }
   const owner = getTargetUser(ownerUsername||DB.currentUsername);
-  if (!owner) { wrap.style.display='none'; return; }
-  const actives = (owner.credits||[]).filter(c => c.supplierId===supplierId && !isCreditSettled(c));
-  if (!actives.length) { wrap.style.display='none'; return; }
-  sel.innerHTML = '<option value="">— No link —</option>' +
-    actives.map(c => `<option value="${c.id}">${c.entryId} · ${fmt(c.amount)} · Bal: ${fmt(getCreditBalance(c))}</option>`).join('');
+  if (!owner) { wrap.style.display='none'; list.innerHTML=''; return; }
+  // Oldest bill first, so the default settlement order (see autoSettleLinkedCredit) pays off
+  // the longest-outstanding bill first when the cheque amount doesn't exactly cover all of them.
+  const actives = (owner.credits||[]).filter(c => c.supplierId===supplierId && !isCreditSettled(c))
+    .sort((a,b) => (a.date||'').localeCompare(b.date||''));
+  if (!actives.length) { wrap.style.display='none'; list.innerHTML=''; return; }
+  list.innerHTML = actives.map(c => `<label><input type="checkbox" value="${c.id}" ${prevChecked.includes(c.id)?'checked':''} onchange="chUpdateLinkedCreditSum()"><span>${escHtml(c.entryId)} · ${fmt(c.amount)} · Bal: ${fmt(getCreditBalance(c))}</span></label>`).join('');
   wrap.style.display = '';
+  chUpdateLinkedCreditSum();
+}
+function getSelectedLinkedCreditIds() {
+  return [...document.querySelectorAll('#ch-link-credit-list input[type=checkbox]:checked')].map(cb => cb.value);
+}
+function chUpdateLinkedCreditSum() {
+  const ids = getSelectedLinkedCreditIds();
+  const row = $('ch-link-credit-sum-row');
+  if (!row) return;
+  if (!ids.length) { row.style.display = 'none'; return; }
+  const owner = getTargetUser(supSelections['ch']?.ownerUsername || DB.editContext?.ownerUsername || DB.currentUsername);
+  const total = ids.reduce((a,id) => a + (owner ? getCreditBalance((owner.credits||[]).find(c=>c.id===id)) : 0), 0);
+  if ($('ch-link-credit-sum')) $('ch-link-credit-sum').textContent = fmt(total);
+  row.style.display = '';
+}
+function chFillAmountFromLinkedCredits() {
+  const txt = $('ch-link-credit-sum')?.textContent || '';
+  const n = Number(txt.replace(/[^0-9.]/g, '')) || 0;
+  if ($('ch-amount')) $('ch-amount').value = n ? n.toFixed(2) : '';
+}
+// Every credit id this cheque settles — covers both the new multi-bill linkedCreditIds array
+// and the older single linkedCreditId field, so existing data keeps working unchanged.
+function chequeLinkedCreditIds(ch) {
+  if (Array.isArray(ch.linkedCreditIds) && ch.linkedCreditIds.length) return ch.linkedCreditIds;
+  return ch.linkedCreditId ? [ch.linkedCreditId] : [];
+}
+function chequeLinksCredit(ch, creditId) {
+  return chequeLinkedCreditIds(ch).includes(creditId);
 }
 
+// One cheque can settle 2+ credit bills of the same supplier (combined-cheque case). The
+// cheque's amount is applied to each linked bill IN ORDER (the order they were checked in
+// the Link to Credit Bill(s) list — updateChequeCreditLink sorts that oldest-first), capping
+// each one at its own balance, so a cheque that exactly covers every selected bill settles
+// all of them, and one that covers only some settles those in full and leaves the rest
+// untouched (never over-settles a bill or silently loses the remainder).
 async function autoSettleLinkedCredit(cheque, owner) {
-  if (!cheque.linkedCreditId) return;
-  const credit = (owner.credits||[]).find(c => c.id===cheque.linkedCreditId);
-  if (!credit) return;
-  const bal = getCreditBalance(credit);
-  if (bal <= 0.001) return;
-  const payAmt = Math.min(Number(cheque.amount)||0, bal);
-  const newPayment = { id: uid(), amount: payAmt, date: cheque.dueDate||today(), note: `Auto: Cheque ${cheque.number||cheque.entryId} cleared`, method: 'cheque' };
-  const ok = await applyCreditPaymentsChange(owner, credit.id, payments => [...payments, newPayment]);
-  if (!ok) return;
-  logActivity('CHEQUE_LINK', `Credit ${credit.entryId} auto-settled by Cheque ${cheque.entryId}`);
-  toast(`💡 Credit ${credit.entryId} auto-settled!`, 'blue');
+  const ids = chequeLinkedCreditIds(cheque);
+  if (!ids.length) return;
+  let remaining = Number(cheque.amount) || 0;
+  const settledLabels = [];
+  for (const creditId of ids) {
+    if (remaining <= 0.001) break;
+    const credit = (owner.credits || []).find(c => c.id === creditId);
+    if (!credit) continue;
+    const bal = getCreditBalance(credit);
+    if (bal <= 0.001) continue;
+    const payAmt = Math.min(remaining, bal);
+    const newPayment = { id: uid(), amount: payAmt, date: cheque.dueDate || today(), note: `Auto: Cheque ${cheque.number || cheque.entryId} cleared`, method: 'cheque' };
+    const ok = await applyCreditPaymentsChange(owner, credit.id, payments => [...payments, newPayment]);
+    if (!ok) continue;
+    remaining -= payAmt;
+    settledLabels.push(credit.entryId);
+    logActivity('CHEQUE_LINK', `Credit ${credit.entryId} auto-settled by Cheque ${cheque.entryId}`);
+  }
+  if (settledLabels.length === 1) toast(`💡 Credit ${settledLabels[0]} auto-settled!`, 'blue');
+  else if (settledLabels.length > 1) toast(`💡 Credits ${settledLabels.join(', ')} auto-settled!`, 'blue');
 }
 
 // ============= PDF REPORTS =============
