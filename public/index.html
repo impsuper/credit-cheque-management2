@@ -5918,7 +5918,10 @@ async function _doSaveUserDoc(user) {
     await _withTimeout(fdb.runTransaction(async tx => {
       const snap = await tx.get(ref);
       const server = snap.exists ? snap.data() : null;
-      result = _mergeUserDoc(payload, base, server, isManagerWritingAdmin ? ['cashLog'] : null);
+      // Manager writes to Admin's doc are restricted to the fields a Manager is actually allowed to
+      // touch: 'cashLog' (Temp Cash Queue) AND 'pendingExpenseRecords' (Pending Expenses queue —
+      // without this, a Manager's Temp Save never reaches the server, so Admin never sees it).
+      result = _mergeUserDoc(payload, base, server, isManagerWritingAdmin ? ['cashLog', 'pendingExpenseRecords'] : null);
       if (Object.keys(result.out).length) {
         if (server) tx.set(ref, result.out, { merge: true }); else tx.set(ref, result.out);
       }
@@ -24641,6 +24644,37 @@ function reminders(){
   return r;
 }
 window.notifGo=function(g){var p=$('notifPanel');if(p)p.remove();if(g==='attendance'){showSection('payroll');switchPayrollTab('attendance');}else showSection(g);};
+/* Where a regular (non-chat, non-todo) notification should take you when tapped, keyed by its
+   `type` (see NOTIF_ICON / queuePushEvent / mgrAlert call sites for the full list of types). */
+function notifDest(n){
+  switch(n.type){
+    case 'cash': case 'cashIn': return {section:'cash', cashTab:'entry'};
+    case 'disposal': case 'bankMinTxn': return {section:'cash', cashTab:'disposal'};
+    case 'expensePending': return {section:'cash', cashTab:'expenses'};
+    case 'cheque': case 'chequeLow': case 'chequeBook': case 'chequeDue': return {section:'cheques'};
+    case 'credit': case 'payment': case 'syncCheck': return {section:'credits'};
+    case 'supplier': return {section:'suppliers'};
+    case 'reload': return {section:'reload'};
+    case 'advance': return {section:'payroll', payrollTab:'advance'};
+    case 'salary': return {section:'payroll', payrollTab:'history'};
+    case 'attendance': return {section:'payroll', payrollTab:'attendance'};
+    case 'noteShared': return {section:'notes'};
+    default: return null;
+  }
+}
+/* Tapping a notification should both mark it read AND take you to the place it's about —
+   previously it only marked it read and went nowhere. */
+window.notifOpen=function(id){
+  var n=NOTIFS.find(function(x){return x.id===id});
+  notifSetRead(id,true);
+  var p=$('notifPanel');if(p)p.remove();
+  if(!n)return;
+  if(n.type==='chat'){openChat(n.thread);return;}
+  var d=notifDest(n);if(!d)return;
+  showSection(d.section);
+  if(d.cashTab)switchCashMainTab(d.cashTab);
+  if(d.payrollTab)switchPayrollTab(d.payrollTab);
+};
 window.renderNotifPanel=function(){
   var p=$('notifPanel');if(!p)return;
   var un=NOTIFS.filter(function(n){return !n.read}),rd=NOTIFS.filter(function(n){return n.read}),rem=reminders(),T=_notifTab;
@@ -24655,7 +24689,7 @@ window.renderNotifPanel=function(){
         +(n._done?'':'<div style="display:flex;gap:.4rem;margin-top:.45rem;flex-wrap:wrap"><button class="btn btn-green btn-sm" onclick="todoMgrDone(\''+n.id+'\')">✔ Done</button><select class="btn btn-ghost btn-sm" onchange="todoMgrSnooze(\''+n.id+'\',this.value);this.value=\'\'"><option value="">⏰ Remind later</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="180">3 hours</option><option value="tm">Tomorrow 8:00 AM</option></select></div>')
         +'</div>'+(n._done?'<div class="np-btns"><button title="Delete" onclick="notifDelete(\''+n.id+'\')">🗑</button></div>':'')+'</div>';
     }
-    var act=n.type==='chat'?"openChat('"+_nEsc(n.thread)+"')":"notifSetRead('"+n.id+"',true)";
+    var act="notifOpen('"+n.id+"')";
     return '<div class="np-item'+(n.read?' rd':'')+'"><div class="np-ico">'+ic+'</div><div class="np-main" onclick="'+act+'"><div class="np-title">'+_nEsc(n.title)+'</div><div class="np-body">'+_nEsc(n.body)+'</div><div class="np-time">'+fmtT(n.createdAt)+'</div></div><div class="np-btns"><button title="'+(n.read?'Mark unread':'Mark read')+'" onclick="notifSetRead(\''+n.id+'\','+(!n.read)+')">'+(n.read?'↩':'✓')+'</button><button title="Delete" onclick="notifDelete(\''+n.id+'\')">🗑</button></div></div>';
   };
   var tab=function(k,l,c){return '<button class="'+(T===k?'on':'')+'" onclick="setNotifTab(\''+k+'\')">'+l+' ('+c+')</button>'};
