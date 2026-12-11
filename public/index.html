@@ -398,6 +398,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .ch-quick-btn.active[data-tone="red"]{background:var(--red);color:var(--white);border-color:var(--red);}
 .ch-quick-btn.active[data-tone="yellow"]{background:var(--yellow);color:var(--white);border-color:var(--yellow);}
 .ch-quick-btn.active[data-tone="blue"]{background:var(--navy3);color:var(--white);border-color:var(--navy3);}
+.ch-quick-btn.active[data-tone="teal"]{background:var(--accent);color:var(--white);border-color:var(--accent);}
+.ch-quick-btn.active[data-tone="green"]{background:var(--green);color:var(--white);border-color:var(--green);}
+.ch-quick-btn.active[data-tone="gray"]{background:var(--muted);color:var(--white);border-color:var(--muted);}
 /* ===== Daily Summary (Admin/Manager) ===== */
 .ds-summary-bar{margin:1rem 1.5rem 0;padding:.9rem 1.3rem;background:var(--hover-tint);border:1.5px solid var(--accent);border-radius:10px;display:flex;align-items:center;gap:2.2rem;flex-wrap:wrap;}
 .ds-summary-bar .ds-summary-item{display:flex;flex-direction:column;gap:.15rem;}
@@ -1715,6 +1718,13 @@ html .ch-quick-btn{border:1.5px solid color-mix(in srgb,var(--navy) 30%,transpar
 html .ch-quick-btn[data-tone="red"]{border-color:color-mix(in srgb,var(--red) 75%,transparent)!important}
 html .ch-quick-btn[data-tone="yellow"]{border-color:color-mix(in srgb,var(--yellow) 75%,transparent)!important}
 html .ch-quick-btn[data-tone="blue"]{border-color:color-mix(in srgb,var(--navy3) 80%,transparent)!important}
+html .ch-quick-btn[data-tone="teal"]{border-color:color-mix(in srgb,var(--accent) 80%,transparent)!important}
+html .ch-quick-btn[data-tone="green"]{border-color:color-mix(in srgb,var(--green) 80%,transparent)!important}
+html .ch-quick-btn[data-tone="gray"]{border-color:color-mix(in srgb,var(--muted) 80%,transparent)!important}
+.ch-bank-quick{display:inline-flex;gap:.3rem;flex-wrap:wrap;}
+.ch-bank-quick-btn{border:1px solid var(--border);background:var(--white);color:var(--navy);border-radius:999px;padding:.32rem .7rem;font-size:.78rem;font-weight:700;cursor:pointer;line-height:1;}
+.ch-bank-quick-btn:hover{background:var(--surface-2);}
+.ch-bank-quick-btn.active{background:var(--accent2);color:var(--white);border-color:var(--accent2);}
 html .btn.btn-ghost{border:1.5px solid color-mix(in srgb,var(--navy) 28%,transparent)!important}
 .chat-wrap{position:fixed;inset:0;z-index:9500;background:rgba(7,14,32,.55);display:none;align-items:center;justify-content:center}
 .chat-wrap.on{display:flex}
@@ -2509,6 +2519,9 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             <button class="ch-quick-btn" id="ch-quick-1" data-tone="red" onclick="applyChequeQuickFilter(1)">🔴 This Week (incl. Overdue)</button>
             <button class="ch-quick-btn" id="ch-quick-2" data-tone="yellow" onclick="applyChequeQuickFilter(2)">🟡 Next Week</button>
             <button class="ch-quick-btn" id="ch-quick-3" data-tone="blue" onclick="applyChequeQuickFilter(3)">🔵 Week After Next</button>
+            <button class="ch-quick-btn" id="ch-quick-4" data-tone="teal" onclick="applyChequeQuickFilter(4)">🔷 Week 4</button>
+            <button class="ch-quick-btn" id="ch-quick-5" data-tone="green" onclick="applyChequeQuickFilter(5)">🟢 Week 5</button>
+            <button class="ch-quick-btn" id="ch-quick-6" data-tone="gray" onclick="applyChequeQuickFilter(6)">⚪ Week 6</button>
             <button class="btn btn-navy btn-sm" onclick="openModal('chequeModal')">➕ Add Cheque</button>
           </div>
         </div>
@@ -2532,6 +2545,12 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           <select id="ch-filter-bank" onchange="renderCheques()">
             <option value="">🏦 All Banks</option>
           </select>
+          <span class="ch-bank-quick">
+            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-HNB" onclick="applyChequeBankQuickFilter('HNB')">HNB</button>
+            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-PB" onclick="applyChequeBankQuickFilter('PB')">PB</button>
+            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-COM" onclick="applyChequeBankQuickFilter('COM')">COM</button>
+            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-BOC" onclick="applyChequeBankQuickFilter('BOC')">BOC</button>
+          </span>
           <select id="ch-filter-user" onchange="renderCheques()" class="hidden">
             <option value="">All Entered By</option>
           </select>
@@ -3227,11 +3246,11 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           <!-- Admin only: manage categories -->
           <div id="et-admin-cats" style="display:none;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed var(--border);">
             <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">🏷️ Expense Categories (electricity, water, transport, ...)</p>
-            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:.8rem;">
+            <div id="et-cat-list"></div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-top:.8rem;">
               <div class="form-group" style="margin:0;flex:1;min-width:180px;"><label>New Category</label><input type="text" id="ec-new-name" placeholder="e.g. Internet"></div>
               <button type="button" class="btn btn-green btn-sm" onclick="addExpenseCategoryFromForm()">➕ Add Category</button>
             </div>
-            <div id="et-cat-list"></div>
           </div>
           <!-- Admin + Manager: standalone expense entry (never touches Net Cash / Daily Sale).
                Admin saves it directly; Manager can only Temp Save — it then waits in the
@@ -10060,8 +10079,11 @@ function showSection(name) {
 function goToDashboardTile(key) {
   switch (key) {
     case 'tile_activeCheques':      // 💰 Active Cheques Amount
+      showSection('cheques');
+      break;
     case 'tile_chequesDueWeek':     // 📆 Cheques Due This Week
       showSection('cheques');
+      applyChequeQuickFilter(1);   // narrow down to just this week's (incl. overdue) cheques
       break;
     case 'tile_outstanding':        // ⏳ Outstanding (unpaid credit bills)
       showSection('credits');
@@ -10364,7 +10386,8 @@ function applyChequeQuickFilter(which) {
     from = ''; // unbounded start so already-overdue pending cheques are included too
     to = cur.end;
   } else {
-    const wk = chequeCycleBounds(which === 2 ? 1 : 2);
+    // which 2..6 → offset 1..5 weeks ahead ("Next Week" … "Week 6")
+    const wk = chequeCycleBounds(which - 1);
     from = wk.start;
     to = wk.end;
   }
@@ -10374,18 +10397,56 @@ function applyChequeQuickFilter(which) {
   switchChequeTab('active'); // pending cheques live in the Active tab; this also re-renders
 }
 
+// Quick bank-search chips next to the 🏦 Bank filter — the Bank field itself is free text
+// (see the Add Cheque form's "e.g. BOC, Sampath, HNB, Commercial..." placeholder), so a chip
+// matches any bank already in the dropdown whose name contains the abbreviation or one of its
+// common full-name variants, rather than requiring an exact label.
+const CH_BANK_QUICK_SYNONYMS = {
+  HNB: ['hnb'],
+  PB: ['pb', 'peoples', "people's", 'people'],
+  COM: ['com', 'commercial'],
+  BOC: ['boc', 'ceylon']
+};
+function applyChequeBankQuickFilter(abbr) {
+  const sel = $('ch-filter-bank');
+  if (!sel) return;
+  // Click the same chip again while it's active → toggle the filter back off.
+  if ($(`ch-bank-quick-${abbr}`)?.classList.contains('active')) {
+    sel.value = '';
+    renderCheques();
+    return;
+  }
+  const syns = CH_BANK_QUICK_SYNONYMS[abbr] || [abbr.toLowerCase()];
+  const options = Array.from(sel.options).map(o => o.value).filter(Boolean);
+  const match = options.find(v => syns.some(s => v.toLowerCase().includes(s)));
+  if (!match) { toast(`⚠️ "${abbr}" නමින් Bank එකක් Cheque වල හමු නොවුනි`, 'red'); return; }
+  sel.value = match;
+  renderCheques();
+}
+// Highlights whichever bank quick-chip (if any) matches the Bank filter currently selected —
+// same pattern as syncChequeQuickFilterButtons() below. Called from renderCheques().
+function syncChequeBankQuickButtons(bankFilter) {
+  const bf = (bankFilter || '').toLowerCase();
+  Object.keys(CH_BANK_QUICK_SYNONYMS).forEach(abbr => {
+    const b = $(`ch-bank-quick-${abbr}`);
+    if (!b) return;
+    const syns = CH_BANK_QUICK_SYNONYMS[abbr];
+    b.classList.toggle('active', !!bf && syns.some(s => bf.includes(s)));
+  });
+}
+
 // Highlights whichever quick-filter chip (if any) matches the filters currently
 // applied, so the buttons stay in sync even if the person edits the date fields
 // or filters by hand instead of clicking a chip. Called from renderCheques().
 function syncChequeQuickFilterButtons(statFilter, dueFrom, dueTo) {
   if (!$('ch-quick-1')) return;
-  const cur = chequeCycleBounds(0), wk2 = chequeCycleBounds(1), wk3 = chequeCycleBounds(2);
-  const matches = {
-    1: statFilter === 'pending' && dueFrom === '' && dueTo === cur.end,
-    2: statFilter === 'pending' && dueFrom === wk2.start && dueTo === wk2.end,
-    3: statFilter === 'pending' && dueFrom === wk3.start && dueTo === wk3.end
-  };
-  [1, 2, 3].forEach(n => { const b = $(`ch-quick-${n}`); if (b) b.classList.toggle('active', !!matches[n]); });
+  const cur = chequeCycleBounds(0);
+  const matches = { 1: statFilter === 'pending' && dueFrom === '' && dueTo === cur.end };
+  for (let n = 2; n <= 6; n++) {
+    const wk = chequeCycleBounds(n - 1);
+    matches[n] = statFilter === 'pending' && dueFrom === wk.start && dueTo === wk.end;
+  }
+  for (let n = 1; n <= 6; n++) { const b = $(`ch-quick-${n}`); if (b) b.classList.toggle('active', !!matches[n]); }
 }
 
 function sortTable(tbl, col) {
@@ -10599,6 +10660,7 @@ function renderCheques() {
   const dueFrom = $('ch-filter-due-from')?.value || '';
   const dueTo = $('ch-filter-due-to')?.value || '';
   syncChequeQuickFilterButtons(statFilter, dueFrom, dueTo);
+  syncChequeBankQuickButtons(bankFilter);
   const rows = getDataRows('cheques').filter(c => {
     const owner = `${c._ownerName || ''} ${c._ownerUsername || ''}`.toLowerCase();
     const sn = getSupplierName(c.supplierId, c._owner).toLowerCase();
