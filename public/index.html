@@ -1721,6 +1721,9 @@ html .ch-quick-btn[data-tone="blue"]{border-color:color-mix(in srgb,var(--navy3)
 html .ch-quick-btn[data-tone="teal"]{border-color:color-mix(in srgb,var(--accent) 80%,transparent)!important}
 html .ch-quick-btn[data-tone="green"]{border-color:color-mix(in srgb,var(--green) 80%,transparent)!important}
 html .ch-quick-btn[data-tone="gray"]{border-color:color-mix(in srgb,var(--muted) 80%,transparent)!important}
+.ch-toolbar-sep{width:1px;align-self:stretch;background:var(--border);margin:0 .1rem;}
+@media(max-width:768px){.ch-toolbar-sep{display:none;}}
+.ch-bank-group{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;}
 .ch-bank-quick{display:inline-flex;gap:.3rem;flex-wrap:wrap;}
 .ch-bank-quick-btn{border:1px solid var(--border);background:var(--white);color:var(--navy);border-radius:999px;padding:.32rem .7rem;font-size:.78rem;font-weight:700;cursor:pointer;line-height:1;}
 .ch-bank-quick-btn:hover{background:var(--surface-2);}
@@ -2533,6 +2536,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         </div>
         <div class="toolbar ch-toolbar">
           <input type="text" id="ch-search" placeholder="🔍 Search..." oninput="renderCheques()">
+          <span class="ch-toolbar-sep"></span>
           <select id="ch-filter-sup" onchange="renderCheques()">
             <option value="">All Suppliers</option>
           </select>
@@ -2542,19 +2546,23 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             <option value="cleared">✅ Cleared</option>
             <option value="bounced">❌ Bounced</option>
           </select>
-          <select id="ch-filter-bank" onchange="renderCheques()">
-            <option value="">🏦 All Banks</option>
-          </select>
-          <span class="ch-bank-quick">
-            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-HNB" onclick="applyChequeBankQuickFilter('HNB')">HNB</button>
-            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-PB" onclick="applyChequeBankQuickFilter('PB')">PB</button>
-            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-COM" onclick="applyChequeBankQuickFilter('COM')">COM</button>
-            <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-BOC" onclick="applyChequeBankQuickFilter('BOC')">BOC</button>
+          <span class="ch-toolbar-sep"></span>
+          <span class="ch-bank-group">
+            <select id="ch-filter-bank" onchange="renderCheques()">
+              <option value="">🏦 All Banks</option>
+            </select>
+            <span class="ch-bank-quick">
+              <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-HNB" onclick="applyChequeBankQuickFilter('HNB')">HNB</button>
+              <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-PB" onclick="applyChequeBankQuickFilter('PB')">PB</button>
+              <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-COM" onclick="applyChequeBankQuickFilter('COM')">COM</button>
+              <button type="button" class="ch-bank-quick-btn" id="ch-bank-quick-BOC" onclick="applyChequeBankQuickFilter('BOC')">BOC</button>
+            </span>
           </span>
+          <span class="ch-toolbar-sep"></span>
           <select id="ch-filter-user" onchange="renderCheques()" class="hidden">
             <option value="">All Entered By</option>
           </select>
-          <button class="clear-btn" onclick="clearFilters('ch')">✕ Clear</button>
+          <button class="clear-btn" onclick="clearFilters('ch')">✕ Clear Filters</button>
         </div>
         <div class="sa-filter-bar ch-date-bar">
           <div class="ch-date-group"><span class="ch-date-lbl">📅 Entered</span>
@@ -2565,7 +2573,6 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             <input type="date" id="ch-filter-due-from" onchange="renderCheques()" title="Due from">
             <span class="ch-date-to">→</span>
             <input type="date" id="ch-filter-due-to" onchange="renderCheques()" title="Due to"></div>
-          <button class="clear-btn" onclick="clearChequeDateRange()">✕ Clear Dates</button>
         </div>
         <div class="hidden" id="ch-range-summary" style="margin:0 1.5rem 1rem;padding:.75rem 1.1rem;background:var(--hover-tint);border:1.5px solid var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
           <span id="ch-range-summary-text" style="font-weight:700;color:var(--navy);font-size:.9rem;"></span>
@@ -3243,15 +3250,6 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
           <div class="card-actions"><select id="et-filter-month" onchange="renderExpenseTracker()"></select></div>
         </div>
         <div style="padding:1.2rem;">
-          <!-- Admin only: manage categories -->
-          <div id="et-admin-cats" style="display:none;margin-bottom:1.2rem;padding-bottom:1.2rem;border-bottom:1px dashed var(--border);">
-            <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">🏷️ Expense Categories (electricity, water, transport, ...)</p>
-            <div id="et-cat-list"></div>
-            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-top:.8rem;">
-              <div class="form-group" style="margin:0;flex:1;min-width:180px;"><label>New Category</label><input type="text" id="ec-new-name" placeholder="e.g. Internet"></div>
-              <button type="button" class="btn btn-green btn-sm" onclick="addExpenseCategoryFromForm()">➕ Add Category</button>
-            </div>
-          </div>
           <!-- Admin + Manager: standalone expense entry (never touches Net Cash / Daily Sale).
                Admin saves it directly; Manager can only Temp Save — it then waits in the
                Pending Expenses queue below for Admin to Approve (or Delete). -->
@@ -3274,11 +3272,29 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
             <div id="et-recent-records" style="margin-top:1rem;"></div>
           </div>
           <!-- Admin + Manager: tracker report -->
-          <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">📊 Category එකතුව — This Month / This Year / All-Time</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.6rem;">
+            <p style="font-weight:700;color:var(--navy);margin:0;">📊 Category එකතුව — This Month / This Year / All-Time</p>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <span style="font-size:.82rem;color:var(--muted);">🔍 History:</span>
+              <select id="et-hist-cat" onchange="renderExpenseCategoryHistory()" style="min-width:160px;">
+                <option value="">— Category එකක් තෝරන්න —</option>
+              </select>
+            </div>
+          </div>
           <div class="table-wrap"><table>
             <thead><tr><th>🏷️ Category</th><th>This Month</th><th>This Year</th><th>All-Time</th></tr></thead>
             <tbody id="et-tracker-body"></tbody>
           </table></div>
+          <div id="et-cat-history" style="margin-top:1rem;"></div>
+          <!-- Admin only: manage categories -->
+          <div id="et-admin-cats" style="display:none;margin-top:1.4rem;padding-top:1.2rem;border-top:1px dashed var(--border);">
+            <p style="font-weight:700;color:var(--navy);margin-bottom:.6rem;">🏷️ Expense Categories (electricity, water, transport, ...)</p>
+            <div id="et-cat-list"></div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-top:.8rem;">
+              <div class="form-group" style="margin:0;flex:1;min-width:180px;"><label>New Category</label><input type="text" id="ec-new-name" placeholder="e.g. Internet"></div>
+              <button type="button" class="btn btn-green btn-sm" onclick="addExpenseCategoryFromForm()">➕ Add Category</button>
+            </div>
+          </div>
         </div>
       </div>
       </div><!-- /cash-maintab-content-expenses -->
@@ -20086,13 +20102,60 @@ function getAllCategorizedExpenseItems() {
   const items = [];
   DB.users.forEach(u => (u.cashEntries || []).forEach(e => {
     (e.expenses || []).forEach(x => {
-      if (x.type === 'other' && x.categoryId && Number(x.amount) > 0) items.push({ date: e.date, categoryId: x.categoryId, amount: Number(x.amount) });
+      if (x.type === 'other' && x.categoryId && Number(x.amount) > 0) {
+        items.push({
+          date: e.date, categoryId: x.categoryId, amount: Number(x.amount),
+          note: x.reason || '', source: 'Cash Entry', by: u.name || u.username || ''
+        });
+      }
     });
   }));
   getExpenseRecords().forEach(r => {
-    if (r.categoryId && Number(r.amount) > 0) items.push({ date: r.date, categoryId: r.categoryId, amount: Number(r.amount) });
+    if (r.categoryId && Number(r.amount) > 0) {
+      items.push({
+        date: r.date, categoryId: r.categoryId, amount: Number(r.amount),
+        note: r.note || '', source: 'Add Expense',
+        by: r.approvedBy ? `${r.createdBy || ''} (Approved by ${r.approvedBy})` : (r.createdBy || 'Admin')
+      });
+    }
   });
   return items;
+}
+// 🔍 History filter next to the Category එකතුව table — pick a category to see every actual
+// expense item (from Cash Entry "Other" rows AND standalone Add Expense records) behind its totals.
+function populateExpenseHistoryCategorySelect() {
+  const sel = $('et-hist-cat');
+  if (!sel) return;
+  const keep = sel.value;
+  const cats = getExpenseCategories();
+  sel.innerHTML = `<option value="">— Category එකක් තෝරන්න —</option>` +
+    cats.map(c => `<option value="${escHtml(c.id)}"${c.id === keep ? ' selected' : ''}>${escHtml(c.name)}${c.active === false ? ' (inactive)' : ''}</option>`).join('');
+}
+function renderExpenseCategoryHistory() {
+  const host = $('et-cat-history');
+  if (!host) return;
+  const categoryId = $('et-hist-cat')?.value || '';
+  if (!categoryId) { host.innerHTML = ''; return; }
+  const catName = expenseCategoryNameById(categoryId);
+  const list = getAllCategorizedExpenseItems()
+    .filter(x => x.categoryId === categoryId)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!list.length) {
+    host.innerHTML = `<div class="no-data" style="color:var(--muted);font-size:.85rem;margin-top:.6rem;">"${escHtml(catName)}" category එකට expense record එකක්වත් නැහැ.</div>`;
+    return;
+  }
+  const total = list.reduce((a, x) => a + x.amount, 0);
+  host.innerHTML = `<p style="font-weight:700;color:var(--navy);margin:1rem 0 .4rem;">📜 "${escHtml(catName)}" — History (${list.length}, total ${fmt(total)})</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Amount</th><th>Source</th><th>Note</th><th>By</th></tr></thead>
+      <tbody>${list.map(x => `<tr>
+        <td>${escHtml(x.date)}</td>
+        <td>${fmt(x.amount)}</td>
+        <td>${escHtml(x.source)}</td>
+        <td style="color:var(--muted);">${escHtml(x.note || '—')}</td>
+        <td>${escHtml(x.by || '—')}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
 }
 function scanExpenseTracker(monthStr) {
   const yearStr = (monthStr || '').slice(0, 4);
@@ -20141,6 +20204,8 @@ function renderExpenseTracker() {
   if ($('et-add-tempsave-btn')) $('et-add-tempsave-btn').style.display = (canAdd && !can) ? '' : 'none';
   if ($('et-recent-records')) $('et-recent-records').style.display = can ? '' : 'none';
   if (can) renderExpenseCategoryManageList();
+  populateExpenseHistoryCategorySelect();
+  renderExpenseCategoryHistory();
   if (canAdd) {
     populateExpenseRecordCategorySelect();
     if ($('ea-date') && !$('ea-date').value) $('ea-date').value = today();
