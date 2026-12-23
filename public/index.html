@@ -1978,6 +1978,192 @@ table th{font-size:.8rem;letter-spacing:.2px;}
 @media(max-width:720px){.lrg-adj-grid{grid-template-columns:1fr 1fr;}.lrg-abn-row{margin:.6rem 1rem;}.lrg-abn-intro,.lrg-abn-done{padding-left:1rem;padding-right:1rem;margin-left:0;margin-right:0;}}
 @media(max-width:720px){.lrg-planner{padding:1rem 1rem .3rem;}.lrg-plan-top{grid-template-columns:1fr 1fr;}.lrg-plan-month,.lrg-plan-ai{grid-column:1/-1;}.lrg-plan-actions{padding:.7rem 1rem 0;}.lrg-chart-wrap{padding:.8rem .4rem .2rem;}}
 @media(max-width:720px){.lrg-ai-wrap{padding:0 1rem 1.1rem;}}
+
+/* =====================================================================
+   ?? WIDE PURCHASE HISTORY WINDOW (Credits / Cheques / Suppliers)
+   ===================================================================== */
+#purchaseHistoryModal .modal{width:min(96vw,1440px);max-width:min(96vw,1440px);max-height:92vh;border-radius:20px;}
+#purchaseHistoryModal .modal-body{padding:1.1rem 1.35rem 1.25rem;}
+#purchaseHistoryModal .ph-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;}
+#purchaseHistoryModal .ph-sum-card{padding:.75rem 1rem;border-radius:12px;}
+#purchaseHistoryModal .ph-sum-val{font-size:1.22rem;}
+#purchaseHistoryModal #ph-header{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;}
+#purchaseHistoryModal .table-wrap{overflow-x:auto;}
+#purchaseHistoryModal table{min-width:820px;table-layout:fixed;}
+#purchaseHistoryModal th:nth-child(1){width:14%;}
+#purchaseHistoryModal th:nth-child(2){width:15%;}
+#purchaseHistoryModal th:nth-child(3){width:23%;}
+#purchaseHistoryModal th:nth-child(4){width:48%;}
+#purchaseHistoryModal th{padding:.85rem 1rem;white-space:nowrap;}
+#purchaseHistoryModal td{padding:.8rem 1rem;line-height:1.5;}
+#purchaseHistoryModal td:nth-child(4){white-space:normal;}
+#purchaseHistoryModal .badge{display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap;padding:.32rem .72rem;font-size:.76rem;border-radius:999px;margin:.15rem .25rem .15rem 0;}
+#purchaseHistoryModal .ph-first td{background:var(--hover-tint2)!important;}
+#payHistModal .modal{width:min(96vw,880px);max-width:min(96vw,880px);}
+
+/* Mobile: iOS-style cards so status badges never get squeezed */
+@media(max-width:768px){
+  #purchaseHistoryModal{padding:.4rem;align-items:flex-start;}
+  #purchaseHistoryModal .modal{width:100%;max-width:100%;max-height:94dvh;border-radius:20px;}
+  #purchaseHistoryModal .modal-head{padding:.85rem 1rem;}
+  #purchaseHistoryModal .modal-head h3{font-size:1rem;}
+  #purchaseHistoryModal .modal-body{padding:.8rem .85rem 1rem;}
+  #purchaseHistoryModal .modal-foot{padding:.7rem .85rem;}
+  #purchaseHistoryModal .ph-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-bottom:.8rem;}
+  #purchaseHistoryModal .ph-sum-card{padding:.55rem .7rem;}
+  #purchaseHistoryModal .ph-sum-val{font-size:1rem;}
+  #purchaseHistoryModal .analytics-card{background:transparent;border:none;box-shadow:none;}
+  #purchaseHistoryModal table,#purchaseHistoryModal tbody,#purchaseHistoryModal tr,#purchaseHistoryModal td{display:block;width:100%;min-width:0!important;}
+  #purchaseHistoryModal thead{display:none;}
+  #purchaseHistoryModal tbody tr{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .85rem;margin-bottom:.65rem;box-shadow:var(--shadow);}
+  #purchaseHistoryModal tbody td{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;border:none;padding:.32rem 0;text-align:right;font-size:.86rem;}
+  #purchaseHistoryModal tbody td::before{font-size:.72rem;font-weight:700;color:var(--muted);text-align:left;flex:0 0 auto;letter-spacing:.2px;}
+  #purchaseHistoryModal tbody td:nth-child(1)::before{content:'?? Date';}
+  #purchaseHistoryModal tbody td:nth-child(2)::before{content:'?? Amount';}
+  #purchaseHistoryModal tbody td:nth-child(3)::before{content:'??? Bill Type';}
+  #purchaseHistoryModal tbody td:nth-child(4)::before{content:'?? Status';}
+  #purchaseHistoryModal tbody td:nth-child(4){justify-content:flex-end;}
+  #purchaseHistoryModal tbody td.no-data{justify-content:center;text-align:center;padding:1.4rem .5rem;}
+  #purchaseHistoryModal tbody td.no-data::before{display:none;}
+  #purchaseHistoryModal .ph-first td{background:transparent!important;}
+  #payHistModal .modal{width:100%;max-width:100%;}
+}
+
+/* =====================================================================
+   ?? APPLE GLASS SKY THEME ? html[data-theme="appleglass"]
+   ===================================================================== */
+html[data-theme="appleglass"]{
+  --navy:#0b3b66;--navy2:#14537f;--navy3:#0a84ff;
+  --navy-bg:#0a4b8a;--navy2-bg:#0a84ff;
+  --accent:#0a84ff;--accent2:#38bdf8;
+  --red:#e0394b;--yellow:#e08a00;--green:#12a150;
+  --bg:#eaf6ff;--text:#0b2b4a;--muted:#5a83a3;--border:rgba(255,255,255,.72);
+  --shadow:0 6px 20px rgba(10,84,150,.10);--shadow2:0 24px 60px rgba(10,84,150,.22);
+  --surface:rgba(255,255,255,.72);--surface-2:rgba(240,249,255,.78);
+  --row-hover:rgba(224,244,255,.72);--hover-tint:rgba(10,132,255,.10);--hover-tint2:rgba(56,189,248,.13);
+  --zebra-even:rgba(236,248,255,.55);--track-bg:rgba(10,132,255,.12);--card-grad-2:rgba(255,255,255,.45);
+  --page-grad-1:#dff1ff;--page-grad-2:#c8e7ff;
+  --glass-surface:rgba(255,255,255,.48);--glass-surface-strong:rgba(255,255,255,.76);
+  --glass-border:rgba(255,255,255,.85);--glass-border-soft:rgba(255,255,255,.65);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(10,132,255,.06);
+  --glass-shadow:0 12px 34px rgba(10,84,150,.13),0 2px 8px rgba(10,84,150,.06);
+  --glass-shadow-hover:0 20px 48px rgba(10,84,150,.20),0 4px 14px rgba(10,84,150,.08);
+  --splash-bg-1:#007aff;--splash-bg-2:#0a84ff;--splash-bg-3:#5ac8fa;
+  --splash-orb1:#5ac8fa;--splash-orb2:#0a84ff;--splash-orb3:#34c759;
+  --splash-ring:rgba(255,255,255,.35);--splash-ring2:rgba(255,255,255,.18);
+  --splash-bar-1:#5ac8fa;--splash-bar-2:#34c759;
+  --splash-title-grad:#ffffff;--splash-icon-glow:rgba(255,255,255,.28);
+  --cdc-low-bg:rgba(255,214,10,.28);--cdc-low-text:#9a6700;
+  --cdc-med-bg:rgba(255,149,0,.88);--cdc-med-text:#fff;
+  --cdc-high-bg:rgba(255,59,48,.9);--cdc-high-text:#fff;
+}
+html[data-theme="appleglass"] body,
+html[data-theme="appleglass"] .cashier-shell{
+  background:
+    radial-gradient(900px 620px at 8% -6%,rgba(90,200,250,.55),transparent 62%),
+    radial-gradient(760px 560px at 92% 8%,rgba(10,132,255,.28),transparent 60%),
+    radial-gradient(700px 520px at 70% 98%,rgba(125,211,252,.42),transparent 62%),
+    linear-gradient(155deg,#e8f6ff 0%,#d8eeff 48%,#eaf7ff 100%);
+  background-attachment:fixed;
+}
+html[data-theme="appleglass"] .main::before{
+  background:
+    radial-gradient(520px circle at 14% 10%,rgba(10,132,255,.22),transparent 62%),
+    radial-gradient(480px circle at 88% 22%,rgba(90,200,250,.30),transparent 62%),
+    radial-gradient(460px circle at 28% 92%,rgba(52,199,89,.12),transparent 62%);
+}
+html[data-theme="appleglass"] .sidebar{
+  background:linear-gradient(165deg,rgba(10,75,138,.82),rgba(10,132,255,.68) 55%,rgba(90,200,250,.62));
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border-right:1px solid rgba(255,255,255,.42);
+  box-shadow:14px 0 48px rgba(10,84,150,.22),inset 1px 0 0 rgba(255,255,255,.35);
+}
+html[data-theme="appleglass"] .sidebar::before{background:radial-gradient(circle,rgba(255,255,255,.28) 0%,transparent 68%);}
+html[data-theme="appleglass"] .sb-link.active{
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.16));
+  color:#fff;border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 8px 22px rgba(0,60,120,.18),inset 0 1px 0 rgba(255,255,255,.6);
+}
+html[data-theme="appleglass"] .card,
+html[data-theme="appleglass"] .sup-card,
+html[data-theme="appleglass"] .mob-card,
+html[data-theme="appleglass"] .stat-card,
+html[data-theme="appleglass"] .network-card,
+html[data-theme="appleglass"] .notif-panel,
+html[data-theme="appleglass"] .topbar,
+html[data-theme="appleglass"] .modal,
+html[data-theme="appleglass"] .ph-sum-card,
+html[data-theme="appleglass"] .auth-card,
+html[data-theme="appleglass"] .card-head{
+  background:linear-gradient(160deg,var(--glass-surface-strong),var(--glass-surface));
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow),var(--glass-hi);
+}
+html[data-theme="appleglass"] .modal{
+  background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(238,248,255,.80));
+  box-shadow:0 30px 80px rgba(10,84,150,.28),var(--glass-hi);
+}
+html[data-theme="appleglass"] .modal-head{
+  background:linear-gradient(135deg,rgba(10,75,138,.92),rgba(10,132,255,.84));
+  border-bottom:1px solid rgba(255,255,255,.35);
+}
+html[data-theme="appleglass"] .modal-foot{
+  background:rgba(240,249,255,.72);border-top:1px solid rgba(255,255,255,.75);
+}
+html[data-theme="appleglass"] .card-head{
+  background:linear-gradient(165deg,rgba(255,255,255,.62),rgba(240,249,255,.35));
+  border-bottom:1px solid rgba(255,255,255,.7);border-radius:18px 18px 0 0;
+}
+html[data-theme="appleglass"] .toolbar,
+html[data-theme="appleglass"] .tab-bar{
+  background:rgba(255,255,255,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.7);
+}
+html[data-theme="appleglass"] th{
+  background:rgba(240,249,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom-color:rgba(10,132,255,.18);
+}
+html[data-theme="appleglass"] input,
+html[data-theme="appleglass"] select,
+html[data-theme="appleglass"] textarea{
+  background:rgba(255,255,255,.78);border:1px solid rgba(10,132,255,.18);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+html[data-theme="appleglass"] .btn{
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 6px 16px rgba(10,84,150,.14),inset 0 1px 0 rgba(255,255,255,.55);
+}
+html[data-theme="appleglass"] .btn-navy{background:linear-gradient(155deg,#0a84ff,#0a5acd);color:#fff;}
+html[data-theme="appleglass"] .badge,
+html[data-theme="appleglass"] .pbt{
+  border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+html[data-theme="appleglass"] .stat-card::before{background:linear-gradient(90deg,#0a84ff,#5ac8fa);}
+html[data-theme="appleglass"] .topbar h1,
+html[data-theme="appleglass"] .stat-val{color:#0b3b66;}
+html[data-theme="appleglass"] .overlay{background:rgba(10,55,95,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+@media(max-width:768px){
+  html[data-theme="appleglass"] .sidebar{
+    background:linear-gradient(135deg,rgba(10,75,138,.92),rgba(10,132,255,.80));
+    border-radius:0 0 24px 24px;border-bottom:1px solid rgba(255,255,255,.45);
+  }
+  html[data-theme="appleglass"] .sb-link.active{background:rgba(255,255,255,.28);}
+}
+@media(max-width:768px){
+  html[data-theme="appleglass"] .main{padding:1rem .85rem 2rem;}
+  html[data-theme="appleglass"] .topbar{padding:.85rem .95rem;border-radius:18px;}
+  html[data-theme="appleglass"] .card,
+  html[data-theme="appleglass"] .stat-card,
+  html[data-theme="appleglass"] .mob-card{border-radius:18px;}
+  html[data-theme="appleglass"] .btn{border-radius:12px;}
+  html[data-theme="appleglass"] .modal{border-radius:22px;}
+  html[data-theme="appleglass"] .sidebar .sb-link{color:rgba(255,255,255,.92);}
+  html[data-theme="appleglass"] .ph-sum-card{border-radius:12px;}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="appleglass"] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+}
 </style>
 <script>
 /* ===== INSTANT THEME BOOT — runs before first paint, prevents theme flash ===== */
@@ -2165,6 +2351,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         <button class="btn btn-ghost btn-sm hidden" id="notifBtn" onclick="toggleNotifPanel(event)" title="Notifications">✉️<span class="notif-badge hidden" id="notifBadge">0</span></button>
         <button class="btn btn-ghost btn-sm" id="refreshBtn" onclick="manualRefresh()" title="Refresh"><span id="refreshIcon">🔄</span> <span class="bk-label">Refresh</span></button>
         <button class="btn btn-ghost btn-sm hidden" id="aiAskBtn" onclick="openAiAskBot()" title="Ask AI — Local Smart Assistant">🤖 <span class="bk-label">Ask AI</span><span class="ai-pulse-dot"></span></button>
+        <button class="btn btn-ghost btn-sm" id="glassThemeBtn" onclick="toggleGlassTheme()" title="Apple Glass Sky Theme">🪟</button>
         <button class="btn btn-ghost btn-sm hidden" id="topbarSettingsBtn" onclick="showSection('settings')" title="Settings">⚙️ <span class="bk-label">Settings</span></button>
         <button class="btn btn-ghost btn-sm" onclick="doLogout()" title="Logout">🚪 <span class="bk-label">Logout</span></button>
         <button class="btn btn-ghost btn-sm" onclick="downloadBackup()" title="Backup your data">⬇️ <span class="bk-label">Backup</span></button>
@@ -16465,12 +16652,17 @@ const THEMES = {
     name: '☁️ Sky Blue',
     desc: 'Bright sky blue & white — සැහැල්ලු, පිරිසිදු, දීප්තිමත් theme එකක්.',
     preview: { side:'#0c4a6e', topbar:'linear-gradient(135deg,#0c4a6e,#0ea5e9)', bodyBg:'#f0f9ff', dots:['#0ea5e9','#38bdf8','#0284c7'] }
+  },
+  appleglass: {
+    name: '🪟 Apple Glass Sky',
+    desc: 'Apple-style frosted glass + sky blue - bright, airy glass look.',
+    preview: { side:'rgba(10,75,138,.85)', topbar:'linear-gradient(135deg,#0a84ff,#5ac8fa)', bodyBg:'linear-gradient(155deg,#e8f6ff,#d8eeff)', dots:['#0a84ff','#5ac8fa','#34c759'] }
   }
 };
-const THEME_METACOLORS = { light:'#0f172a', dark:'#0a0f1c', tie:'#111d33', navygold:'#0b1a3a', gold:'#0a0806', nature:'#1b4332', sky:'#0c4a6e' };
+const THEME_METACOLORS = { light:'#0f172a', dark:'#0a0f1c', tie:'#111d33', navygold:'#0b1a3a', gold:'#0a0806', nature:'#1b4332', sky:'#0c4a6e', appleglass:'#0a84ff' };
 
 function applyTheme(theme) {
-  if (!THEMES[theme]) theme = 'navygold';
+  if (!THEMES[theme]) theme = 'appleglass';
   if (theme === 'light') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
   try { localStorage.setItem('cms_theme', theme); } catch (e) {}
@@ -16480,7 +16672,7 @@ function applyTheme(theme) {
 
 function getCurrentTheme() {
   const admin = getUserByUsername('admin');
-  return (admin && admin.settings && admin.settings.theme) || (function(){ try { return localStorage.getItem('cms_theme'); } catch(e){ return null; } })() || 'navygold';
+  return (admin && admin.settings && admin.settings.theme) || (function(){ try { return localStorage.getItem('cms_theme'); } catch(e){ return null; } })() || 'appleglass';
 }
 
 function saveThemeGlobal(theme) {
@@ -16501,6 +16693,20 @@ function saveThemeGlobal(theme) {
     setTimeout(() => { try { renderOverview(); } catch (e) {} }, 260);
   }
   toast(`${THEMES[theme].name} යොදවා ඇත! ✅`);
+}
+
+function toggleGlassTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || 'light';
+  let next;
+  if (cur === 'appleglass') {
+    next = (function(){ try { return localStorage.getItem('cms_prev_theme') || 'navygold'; } catch(e){ return 'navygold'; } })();
+    try { localStorage.removeItem('cms_prev_theme'); } catch(e) {}
+  } else {
+    try { localStorage.setItem('cms_prev_theme', cur); } catch(e) {}
+    next = 'appleglass';
+  }
+  applyTheme(next);
+  toast(next === 'appleglass' ? 'Apple Glass Sky theme applied!' : 'Theme restored!', 'green');
 }
 
 function renderPermissionsSettings() {
