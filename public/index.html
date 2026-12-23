@@ -1980,7 +1980,7 @@ table th{font-size:.8rem;letter-spacing:.2px;}
 @media(max-width:720px){.lrg-ai-wrap{padding:0 1rem 1.1rem;}}
 
 /* =====================================================================
-   ?? WIDE PURCHASE HISTORY WINDOW (Credits / Cheques / Suppliers)
+   WIDE PURCHASE HISTORY WINDOW (Credits / Cheques / Suppliers)
    ===================================================================== */
 #purchaseHistoryModal .modal{width:min(96vw,1440px);max-width:min(96vw,1440px);max-height:92vh;border-radius:20px;}
 #purchaseHistoryModal .modal-body{padding:1.1rem 1.35rem 1.25rem;}
@@ -2018,10 +2018,10 @@ table th{font-size:.8rem;letter-spacing:.2px;}
   #purchaseHistoryModal tbody tr{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .85rem;margin-bottom:.65rem;box-shadow:var(--shadow);}
   #purchaseHistoryModal tbody td{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;border:none;padding:.32rem 0;text-align:right;font-size:.86rem;}
   #purchaseHistoryModal tbody td::before{font-size:.72rem;font-weight:700;color:var(--muted);text-align:left;flex:0 0 auto;letter-spacing:.2px;}
-  #purchaseHistoryModal tbody td:nth-child(1)::before{content:'?? Date';}
-  #purchaseHistoryModal tbody td:nth-child(2)::before{content:'?? Amount';}
-  #purchaseHistoryModal tbody td:nth-child(3)::before{content:'??? Bill Type';}
-  #purchaseHistoryModal tbody td:nth-child(4)::before{content:'?? Status';}
+  #purchaseHistoryModal tbody td:nth-child(1)::before{content:'\01F4C5 Date';}
+  #purchaseHistoryModal tbody td:nth-child(2)::before{content:'\01F4B5 Amount';}
+  #purchaseHistoryModal tbody td:nth-child(3)::before{content:'\01F3F7\FE0F Bill Type';}
+  #purchaseHistoryModal tbody td:nth-child(4)::before{content:'\01F6A6 Status';}
   #purchaseHistoryModal tbody td:nth-child(4){justify-content:flex-end;}
   #purchaseHistoryModal tbody td.no-data{justify-content:center;text-align:center;padding:1.4rem .5rem;}
   #purchaseHistoryModal tbody td.no-data::before{display:none;}
@@ -2030,7 +2030,7 @@ table th{font-size:.8rem;letter-spacing:.2px;}
 }
 
 /* =====================================================================
-   ?? APPLE GLASS SKY THEME ? html[data-theme="appleglass"]
+   APPLE GLASS SKY THEME - html[data-theme="appleglass"]
    ===================================================================== */
 html[data-theme="appleglass"]{
   --navy:#0b3b66;--navy2:#14537f;--navy3:#0a84ff;
