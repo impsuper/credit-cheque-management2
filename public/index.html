@@ -260,21 +260,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .form-group label{display:block;font-weight:600;margin-bottom:.4rem;color:var(--text);font-size:.88rem;}
 .form-group input,.form-group select,.form-group textarea{width:100%;padding:.75rem 1rem;border:2px solid var(--border);border-radius:8px;font-size:.95rem;transition:all .2s;background:var(--surface);color:var(--text);}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.4rem;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;}
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.68rem 1.1rem;border:1px solid transparent;border-radius:10px;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .18s ease;text-decoration:none;white-space:nowrap;}
 .btn-full{width:100%;justify-content:center;}
-.btn-navy{background:var(--navy-bg);color:var(--white);}
-.btn-navy:hover{background:var(--navy2-bg);}
-.btn-green{background:var(--green);color:var(--white);}
-.btn-green:hover{background:#219a52;}
-.btn-red{background:var(--red);color:var(--white);}
-.btn-red:hover{background:#c0392b;}
-.btn-yellow{background:var(--yellow);color:var(--white);}
-.btn-yellow:hover{background:#d68910;}
-.btn-accent{background:var(--accent);color:var(--white);}
-.btn-accent:hover{background:#17a589;}
-.btn-ghost{background:var(--bg);color:var(--text);border:1px solid var(--border);}
-.btn-ghost:hover{background:var(--border);}
-.btn-sm{padding:.4rem .9rem;font-size:.82rem;}
+.btn-navy{background:linear-gradient(135deg,var(--navy-bg),color-mix(in srgb,var(--navy3) 55%,var(--navy-bg)));color:var(--white);box-shadow:0 6px 14px rgba(15,23,42,.16);}
+.btn-navy:hover{filter:brightness(1.06);}
+.btn-green{background:linear-gradient(135deg,#15803d,#16a34a);color:var(--white);}
+.btn-green:hover{filter:brightness(1.05);}
+.btn-red{background:linear-gradient(135deg,#b91c1c,#dc2626);color:var(--white);}
+.btn-red:hover{filter:brightness(1.05);}
+.btn-yellow{background:linear-gradient(135deg,#b45309,#d97706);color:var(--white);}
+.btn-yellow:hover{filter:brightness(1.05);}
+.btn-accent{background:linear-gradient(135deg,var(--accent),#0f9f8a);color:var(--white);}
+.btn-accent:hover{filter:brightness(1.05);}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface-2);border-color:color-mix(in srgb,var(--navy3) 25%,var(--border));}
+.btn-sm{padding:.42rem .8rem;font-size:.8rem;border-radius:9px;}
 .auth-toggle{text-align:center;margin-top:1.2rem;color:var(--muted);}
 .auth-toggle a{color:var(--navy3);text-decoration:none;font-weight:600;cursor:pointer;}
 .auth-toggle a:hover{text-decoration:underline;}
@@ -354,9 +354,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sb-logout:hover{background:var(--red);transform:translateY(-1px);box-shadow:0 6px 16px color-mix(in srgb,var(--red) 45%,transparent);}
 .sb-mob-logout{display:none!important;}
 .main{flex:1;margin-left:240px;padding:2rem;min-height:100vh;transition:margin-left .22s ease;}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.8rem;}
-.topbar h1{font-size:1.6rem;font-weight:700;color:var(--navy);}
-.topbar-right{display:flex;align-items:center;gap:.8rem;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.4rem;gap:1rem;flex-wrap:wrap;padding:1rem 1.1rem;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--border);border-radius:16px;box-shadow:0 4px 14px rgba(15,23,42,.05);backdrop-filter:blur(6px);}
+.topbar h1{font-size:1.55rem;font-weight:800;color:var(--navy);letter-spacing:-.4px;}
+.topbar-right{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;}
 .topbar-user{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--navy);background:var(--surface);border:1px solid var(--border);padding:.45rem .9rem .45rem .7rem;border-radius:20px;max-width:none;box-shadow:var(--shadow);}
 .topbar-user .ico{font-size:1rem;flex-shrink:0;}
 .topbar-user span:last-child{white-space:nowrap;}
@@ -382,7 +382,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .card-head{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;background:var(--bg);border-bottom:2px solid var(--border);flex-wrap:wrap;gap:.8rem;}
 .card-title{font-weight:700;font-size:1rem;color:var(--navy);}
 .card-actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
-.toolbar{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.5rem;background:var(--surface-2);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.toolbar{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.2rem;background:var(--surface-2);border-bottom:1px solid var(--border);flex-wrap:wrap;}
 .toolbar input[type=text]{padding:.5rem .9rem;border:1.5px solid var(--border);border-radius:7px;font-size:.87rem;background:var(--surface);min-width:200px;transition:border-color .2s;color:var(--text);}
 .toolbar input[type=text]:focus{outline:none;border-color:var(--navy3);}
 .toolbar select{padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:7px;font-size:.85rem;background:var(--surface);color:var(--text);cursor:pointer;}
@@ -438,9 +438,9 @@ tr:hover td{background:var(--surface-2);}
 .badge-blue{background:var(--hover-tint);color:#2980b9;}
 .badge-grey{background:#f0f0f0;color:var(--muted);}
 .tab-bar{display:flex;gap:.2rem;padding:1rem 1.5rem .5rem;border-bottom:2px solid var(--border);background:var(--surface);overflow-x:auto;-webkit-overflow-scrolling:touch;}
-.tab{padding:.6rem 1.2rem;border-radius:8px 8px 0 0;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;flex-shrink:0;}
-.tab:hover{color:var(--navy);}
-.tab.active{color:var(--navy);border-bottom-color:var(--navy);background:var(--bg);}
+.tab{padding:.65rem 1rem;border-radius:10px 10px 0 0;cursor:pointer;font-size:.86rem;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.tab:hover{color:var(--navy);background:var(--hover-tint);}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy3);background:var(--surface-2);}
 .tab-count{display:inline-block;padding:.1rem .5rem;border-radius:10px;background:var(--bg);font-size:.75rem;margin-left:.4rem;}
 .tab.active .tab-count{background:var(--navy-bg);color:var(--white);}
 .tab-content{display:none;}
@@ -450,12 +450,12 @@ tr:hover td{background:var(--surface-2);}
 .overlay.show{display:flex;}
 .modal{background:var(--surface);border-radius:14px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow2);}
 .modal-lg{max-width:680px;}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:1.3rem 1.5rem;border-bottom:2px solid var(--border);background:var(--navy-bg);color:var(--white);border-radius:14px 14px 0 0;}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 1.3rem;border-bottom:1px solid rgba(255,255,255,.15);background:linear-gradient(135deg,var(--navy-bg),color-mix(in srgb,var(--navy3) 55%,var(--navy-bg)));color:var(--white);border-radius:14px 14px 0 0;}
 .modal-head h3{font-size:1rem;font-weight:700;}
 .modal-close{background:none;border:none;color:var(--white);font-size:1.5rem;cursor:pointer;line-height:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .2s;}
 .modal-close:hover{background:rgba(255,255,255,.2);}
 .modal-body{padding:1.5rem;}
-.modal-foot{display:flex;gap:.8rem;justify-content:flex-end;padding:1rem 1.5rem;border-top:1px solid var(--border);}
+.modal-foot{display:flex;gap:.8rem;justify-content:flex-end;padding:1rem 1.3rem;border-top:1px solid var(--border);background:var(--surface-2);border-radius:0 0 14px 14px;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:.9rem 1.4rem;border-radius:10px;color:var(--white);font-size:.9rem;font-weight:500;box-shadow:var(--shadow2);z-index:9999;animation:slideUp .3s ease-out;max-width:350px;}
 .toast.green{background:var(--green);}
@@ -760,10 +760,21 @@ body{
   -webkit-tap-highlight-color:transparent;
 }
 *{ -webkit-tap-highlight-color:transparent; }
-/* Hide the click/focus marker that browsers draw at the tapped/clicked spot inside the app */
-#dashboardPage *:focus,
-#dashboardPage *:focus-visible,
-#dashboardPage *:active{ outline:none !important; }
+/* Accessible focus style (keyboard-visible, not mouse-noisy) */
+#dashboardPage *:focus{outline:none;}
+#dashboardPage *:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--accent) 75%,#fff);
+  outline-offset:2px;
+  border-radius:8px;
+}
+#dashboardPage input:focus-visible,
+#dashboardPage select:focus-visible,
+#dashboardPage textarea:focus-visible,
+#dashboardPage button:focus-visible,
+#dashboardPage .sb-link:focus-visible,
+#dashboardPage .tab:focus-visible{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--navy3) 18%,transparent);
+}
 
 /* ---- Auth screens ---- */
 #loginPage,#registerPage{
@@ -799,23 +810,27 @@ body{
   border-radius:18px;border-left:none;position:relative;overflow:hidden;
   padding:1.5rem 1.4rem;border:1px solid var(--border);
   background:linear-gradient(180deg,var(--surface),var(--card-grad-2));
+  box-shadow:0 4px 14px rgba(15,23,42,.06);
 }
-.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--navy3);}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--navy3);}
 .stat-card.green::before{background:var(--green);}
 .stat-card.red::before{background:var(--red);}
 .stat-card.yellow::before{background:var(--yellow);}
 .stat-card.accent::before{background:var(--accent);}
-.stat-card:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(15,23,42,.14);}
-.stat-label{font-size:.85rem;font-weight:600;color:var(--muted);}
-.stat-val{font-size:1.8rem;letter-spacing:-.5px;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,23,42,.12);}
+.stat-label{font-size:.84rem;font-weight:700;color:var(--muted);letter-spacing:.1px;}
+.stat-val{font-size:1.8rem;letter-spacing:-.5px;line-height:1.1;}
+.stat-sub{margin-top:.4rem;}
 
 /* ---- Dashboard tiles: more compact (this page shows many at once) ---- */
-#overviewSection .stats-grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:.7rem;margin-bottom:.7rem;}
-#overviewSection .stat-card{padding:.75rem .85rem;border-radius:12px;}
-#overviewSection .stat-card::before{height:3px;}
-#overviewSection .stat-label{font-size:.72rem;margin-bottom:.2rem;}
-#overviewSection .stat-val{font-size:1.15rem;}
-#overviewSection .stat-sub{font-size:.68rem;margin-top:.15rem;}
+#overviewSection .stats-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-bottom:1rem;}
+#overviewSection .stat-card{padding:.85rem .9rem;border-radius:14px;min-height:84px;}
+#overviewSection .stat-card::before{height:4px;}
+#overviewSection .stat-label{font-size:.74rem;margin-bottom:.2rem;line-height:1.2;}
+#overviewSection .stat-val{font-size:1.18rem;}
+#overviewSection .stat-sub{font-size:.68rem;margin-top:.2rem;color:var(--muted);}
+@media(min-width:1200px){#overviewSection .stats-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media(min-width:1600px){#overviewSection .stats-grid{grid-template-columns:repeat(8,minmax(0,1fr));}}
 
 /* ---- Sparklines on stat cards ----
    Rendered as an absolutely-positioned background layer inside the existing
@@ -828,10 +843,21 @@ body{
 .stat-card .stat-label,.stat-card .stat-val,.stat-card .stat-sub{position:relative;z-index:2;}
 
 /* ---- Cards / tables ---- */
-.card{border-radius:18px;border:1px solid var(--border);}
-.card-head{border-radius:18px 18px 0 0;}
+.card{border-radius:18px;border:1px solid var(--border);box-shadow:0 8px 24px rgba(15,23,42,.06);}
+.card-head{border-radius:18px 18px 0 0;background:linear-gradient(180deg,var(--surface-2),var(--surface));padding:1rem 1.2rem;}
+.card-title{font-size:1.02rem;letter-spacing:-.2px;display:flex;align-items:center;gap:.45rem;}
 .sup-card{border-radius:16px;}
+.table-wrap{overflow:auto;max-width:100%;}
+table{min-width:720px;}
+th{position:sticky;top:0;z-index:2;background:var(--surface-2);backdrop-filter:blur(4px);}
+td,th{vertical-align:middle;}
 tr:hover td{background:var(--row-hover);}
+.sup-name-cell{display:flex;flex-direction:column;align-items:flex-start;gap:.28rem;min-width:170px;}
+.sup-name-main{font-weight:600;color:var(--text);line-height:1.25;}
+.sup-inline-actions{display:flex;gap:.35rem;flex-wrap:wrap;}
+.sup-mini-btn{width:28px;height:28px;border:1px solid color-mix(in srgb,var(--navy3) 22%,var(--border));background:var(--surface);color:var(--navy3);font-size:.95rem;padding:0;border-radius:8px;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:none;}
+.sup-mini-btn:hover{background:var(--hover-tint);border-color:color-mix(in srgb,var(--navy3) 45%,var(--border));transform:none;}
+@media(max-width:768px){table{min-width:640px;}.sup-name-cell{min-width:140px;}}
 
 /* ---- Toast ---- */
 .toast{border-radius:14px;}
@@ -1140,6 +1166,8 @@ tr:hover td{background:var(--row-hover);}
 /* ===== MODAL XL ===== */
 .modal-xl{max-width:1500px;width:96%;max-height:94vh;}
 @media(max-width:768px){.modal-xl{max-width:100%;}}
+#supplierAnalyticsModal .modal{max-width:1320px;width:min(96vw,1320px);}
+#supplierAnalyticsModal .modal-body{padding:1.25rem 1.4rem;}
 #supplierAnalyticsModal .stats-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;}
 #supplierAnalyticsModal .stat-card{padding:.75rem .85rem;border-radius:12px;}
 #supplierAnalyticsModal .stat-label{font-size:.72rem;margin-bottom:.2rem;}
@@ -1225,30 +1253,16 @@ body.cashier-mode .main{margin-left:0!important;margin-bottom:0!important;paddin
 }
 .ov-fade-in{animation:ovSlideFade .55s ease;}
 
-/* Slow, continuous "living dashboard" float on the summary tiles + Daily
-   Total Sales card — same gentle-motion family as the carousel/chart fades,
-   just slower and looping. Staggered per-tile so they bob like a soft wave
-   instead of moving in lockstep. Hover cancels the animation so the
-   existing lift-on-hover effect still works smoothly. */
-@keyframes ovFloat{
-  0%,100%{transform:translateY(0);}
-  50%{transform:translateY(-5px);}
+/* Subtle motion for key dashboard blocks (reduced for readability) */
+@keyframes ovFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-2px);}}
+#overviewSection .stat-card:nth-child(-n+4){animation:ovFloat 6s ease-in-out infinite;}
+#overviewSection .stat-card:nth-child(2){animation-delay:.4s;}
+#overviewSection .stat-card:nth-child(3){animation-delay:.8s;}
+#overviewSection .stat-card:nth-child(4){animation-delay:1.2s;}
+#overviewSection .stat-card:hover{animation:none;}
+@media (prefers-reduced-motion: reduce){
+  #overviewSection .stat-card,#ov-carousel2-card,.ov-carousel-slide.active,.sp-orb,.sp-icon,.sp-ring,.sp-ring2,.sp-d{animation:none !important;transition:none !important;}
 }
-#overviewSection .stat-card,
-#ov-carousel2-card{
-  animation:ovFloat 4.5s ease-in-out infinite;
-}
-#overviewSection .stat-card:hover,
-#ov-carousel2-card:hover{
-  animation:none;
-}
-#overviewSection .stat-card:nth-child(1){animation-delay:0s;}
-#overviewSection .stat-card:nth-child(2){animation-delay:.35s;}
-#overviewSection .stat-card:nth-child(3){animation-delay:.7s;}
-#overviewSection .stat-card:nth-child(4){animation-delay:1.05s;}
-#overviewSection .stat-card:nth-child(5){animation-delay:1.4s;}
-#overviewSection .stat-card:nth-child(6){animation-delay:1.75s;}
-#ov-carousel2-card{animation-delay:1.85s;}
 .ov-carousel-dots{display:flex;justify-content:center;align-items:center;gap:.5rem;padding:.9rem 0 1.1rem;border-top:1px solid var(--border);background:var(--bg);}
 .ov-dot{width:8px;height:8px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .25s ease;}
 .ov-dot:hover{background:#b9c4d1;}
@@ -1756,6 +1770,21 @@ html .btn.btn-ghost{border:1.5px solid color-mix(in srgb,var(--navy) 28%,transpa
 .chat-row{display:flex;gap:.4rem}.chat-row input{flex:1}
 @media(max-width:700px){.chat-box{width:100vw;height:100dvh;border-radius:0}.chat-wrap.adm .chat-side{width:100%;border:none}.chat-wrap.adm:not(.inthread) .chat-main{display:none}.chat-wrap.adm.inthread .chat-side{display:none}.chat-wrap.adm .chat-back{display:block}}
 
+
+/* ===== UI polish (safe overrides) ===== */
+:focus-visible{outline:2px solid color-mix(in srgb,var(--accent, #0e7490) 75%, #fff);outline-offset:2px;}
+.btn{transition:transform .12s ease, box-shadow .2s ease, background-color .2s ease;}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.modal{border:1px solid var(--border);}
+.toolbar input[type=text],.toolbar select,.form-group input,.form-group select,.form-group textarea{min-height:42px;}
+table th{font-size:.8rem;letter-spacing:.2px;}
+.badge{border:1px solid color-mix(in srgb,currentColor 12%, transparent);}
+@media(max-width:768px){
+  .card-head{gap:.7rem;}
+  .card-actions{width:100%;justify-content:flex-start;}
+  .btn{min-height:40px;}
+}
 /* ===== LIQUIDITY RUNWAY GAUGE (Monthly Sales Target) ===== */
 .lrg-card{margin-bottom:1.6rem;}
 .lrg-body{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:1.4rem;padding:1.2rem 1.5rem 1.4rem;align-items:center;}
@@ -2633,13 +2662,13 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
         </div>
         <div id="cheque-tab-content-inhand" class="tab-content">
           <div class="toolbar">
-            <input type="text" id="chb-search" placeholder="🔍 Search bank / number / manager..." oninput="renderChequeBookTab()">
-            <select id="chb-filter-status" onchange="renderChequeBookTab()">
+            <input type="text" id="chb-search" placeholder="Search bank / number / manager..." oninput="chbAvailPage=1;chbUsedPage=1;renderChequeBookTab()">
+            <select id="chb-filter-status" onchange="chbAvailPage=1;chbUsedPage=1;renderChequeBookTab()">
               <option value="">All Status</option>
-              <option value="available">🟢 Available</option>
-              <option value="used">✅ Used</option>
+              <option value="available">Available</option>
+              <option value="used">Used</option>
             </select>
-            <select id="chb-filter-user" onchange="renderChequeBookTab()" class="hidden">
+            <select id="chb-filter-user" onchange="chbAvailPage=1;chbUsedPage=1;renderChequeBookTab()" class="hidden">
               <option value="">All Managers</option>
             </select>
             <button id="registerChequeBookBtn" class="btn btn-navy btn-sm" onclick="openModal('chequeBookModal')" style="display:none;">➕ Register Cheques</button>
@@ -2664,6 +2693,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
               </table>
             </div>
             <div class="mobile-cards" id="chequeBookAvailableMobile"></div>
+            <div id="chequeBookAvailablePagination" class="pg-bar-wrap"></div>
           </div>
 
           <!-- USED CHEQUES -->
@@ -2686,6 +2716,7 @@ document.addEventListener('DOMContentLoaded',function(){run(document.body)});})(
               </table>
             </div>
             <div class="mobile-cards" id="chequeBookUsedMobile"></div>
+            <div id="chequeBookUsedPagination" class="pg-bar-wrap"></div>
           </div>
         </div>
       </div>
@@ -10571,7 +10602,15 @@ function renderCredits() {
     return `<tr>
       <td><span class="entry-id">${c.entryId || '—'}</span></td>
       <td>${c.date || '—'}</td>
-      <td>${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</td>
+            <td>
+        <div class="sup-name-cell">
+          <span class="sup-name-main">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '-'}</span>` : ''}</span>
+          <div class="sup-inline-actions">
+            <button class="sup-mini-btn" aria-label="Supplier Profile" title="Supplier Profile" onclick="openSupplierAnalytics('${c._ownerUsername}','${c.supplierId}')">&#128100;</button>
+            <button class="sup-mini-btn" aria-label="Purchase History" title="Purchase History" onclick="openSupplierPurchaseHistory('${c._ownerUsername}','${c.supplierId}')">&#128220;</button>
+          </div>
+        </div>
+      </td>
       <td class="fw700">${fmt(c.amount)}</td>
       <td class="text-green fw700">${fmt(paid)}</td>
       ${thirdCol}
@@ -10602,7 +10641,15 @@ function renderCredits() {
       </div>
       <div class="mob-card-row">
         <span class="mob-card-label">🏪 Supplier</span>
-        <span class="mob-card-val">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</span>
+        <span class="mob-card-val">
+          <div class="sup-name-cell" style="align-items:flex-end;">
+            <span class="sup-name-main">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</span>
+            <div class="sup-inline-actions" style="justify-content:flex-end;">
+              <button class="sup-mini-btn" aria-label="Supplier Profile" title="Supplier Profile" onclick="openSupplierAnalytics('${c._ownerUsername}','${c.supplierId}')">&#128100;</button>
+              <button class="sup-mini-btn" aria-label="Purchase History" title="Purchase History" onclick="openSupplierPurchaseHistory('${c._ownerUsername}','${c.supplierId}')">&#128220;</button>
+            </div>
+          </div>
+        </span>
       </div>
       ${thirdRow}
       <div class="mob-card-row">
@@ -10739,7 +10786,15 @@ function renderCheques() {
     <tr>
       <td><span class="entry-id">${c.entryId || '—'}</span></td>
       <td>${c.date || '—'}</td>
-      <td>${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</td>
+            <td>
+        <div class="sup-name-cell">
+          <span class="sup-name-main">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '-'}</span>` : ''}</span>
+          <div class="sup-inline-actions">
+            <button class="sup-mini-btn" aria-label="Supplier Profile" title="Supplier Profile" onclick="openSupplierAnalytics('${c._ownerUsername}','${c.supplierId}')">&#128100;</button>
+            <button class="sup-mini-btn" aria-label="Purchase History" title="Purchase History" onclick="openSupplierPurchaseHistory('${c._ownerUsername}','${c.supplierId}')">&#128220;</button>
+          </div>
+        </div>
+      </td>
       <td class="fw700">${c.number || '—'}</td>
       <td>${c.bank || '—'}</td>
       <td class="fw700">${fmt(c.amount)}</td>
@@ -10762,7 +10817,15 @@ function renderCheques() {
       </div>
       <div class="mob-card-row">
         <span class="mob-card-label">🏪 Supplier</span>
-        <span class="mob-card-val">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</span>
+        <span class="mob-card-val">
+          <div class="sup-name-cell" style="align-items:flex-end;">
+            <span class="sup-name-main">${getSupplierName(c.supplierId, c._owner)}${isAdmin() ? ` <span class="user-data-badge">${c._ownerUsername || '—'}</span>` : ''}</span>
+            <div class="sup-inline-actions" style="justify-content:flex-end;">
+              <button class="sup-mini-btn" aria-label="Supplier Profile" title="Supplier Profile" onclick="openSupplierAnalytics('${c._ownerUsername}','${c.supplierId}')">&#128100;</button>
+              <button class="sup-mini-btn" aria-label="Purchase History" title="Purchase History" onclick="openSupplierPurchaseHistory('${c._ownerUsername}','${c.supplierId}')">&#128220;</button>
+            </div>
+          </div>
+        </span>
       </div>
       <div class="mob-card-row">
         <span class="mob-card-label">💵 Amount</span>
@@ -14848,6 +14911,16 @@ function renderChequeBookTab() {
   if (availBlock) availBlock.style.display = statFilter === 'used' ? 'none' : '';
   if (usedBlock) usedBlock.style.display = statFilter === 'available' ? 'none' : '';
 
+  const chbPageSize = 100;
+  const availTotalPages = Math.max(1, Math.ceil(availableRows.length / chbPageSize));
+  const usedTotalPages = Math.max(1, Math.ceil(usedRows.length / chbPageSize));
+  if (chbAvailPage > availTotalPages) chbAvailPage = availTotalPages;
+  if (chbAvailPage < 1) chbAvailPage = 1;
+  if (chbUsedPage > usedTotalPages) chbUsedPage = usedTotalPages;
+  if (chbUsedPage < 1) chbUsedPage = 1;
+  const pagedAvailableRows = availableRows.slice((chbAvailPage - 1) * chbPageSize, chbAvailPage * chbPageSize);
+  const pagedUsedRows = usedRows.slice((chbUsedPage - 1) * chbPageSize, chbUsedPage * chbPageSize);
+
   // For a used cheque, look up the real cheque record it became to find
   // which supplier it was issued for.
   const getIssuedFor = e => {
@@ -14897,13 +14970,15 @@ function renderChequeBookTab() {
 
   const availTbody = $('chequeBookAvailableBody');
   const availMobileEl = $('chequeBookAvailableMobile');
-  if (availTbody) availTbody.innerHTML = availableRows.length ? availableRows.map(renderAvailRow).join('') : `<tr><td colspan="5" class="no-data"><span class="ico">🖐️</span>No available cheques</td></tr>`;
-  if (availMobileEl) availMobileEl.innerHTML = availableRows.length ? availableRows.map(renderAvailMobile).join('') : '<div class="mob-no-data"><span class="ico">🖐️</span>No available cheques</div>';
+  if (availTbody) availTbody.innerHTML = pagedAvailableRows.length ? pagedAvailableRows.map(renderAvailRow).join('') : `<tr><td colspan="5" class="no-data"><span class="ico">&#128221;</span>No available cheques</td></tr>`;
+  if (availMobileEl) availMobileEl.innerHTML = pagedAvailableRows.length ? pagedAvailableRows.map(renderAvailMobile).join('') : '<div class="mob-no-data"><span class="ico">&#128221;</span>No available cheques</div>';
+  renderPagination('chequeBookAvailablePagination', availableRows.length, chbAvailPage, 'goChbAvailPage', chbPageSize);
 
   const usedTbody = $('chequeBookUsedBody');
   const usedMobileEl = $('chequeBookUsedMobile');
-  if (usedTbody) usedTbody.innerHTML = usedRows.length ? usedRows.map(renderUsedRow).join('') : `<tr><td colspan="7" class="no-data"><span class="ico">✅</span>No used cheques yet</td></tr>`;
-  if (usedMobileEl) usedMobileEl.innerHTML = usedRows.length ? usedRows.map(renderUsedMobile).join('') : '<div class="mob-no-data"><span class="ico">✅</span>No used cheques yet</div>';
+  if (usedTbody) usedTbody.innerHTML = pagedUsedRows.length ? pagedUsedRows.map(renderUsedRow).join('') : `<tr><td colspan="7" class="no-data"><span class="ico">&#9989;</span>No used cheques yet</td></tr>`;
+  if (usedMobileEl) usedMobileEl.innerHTML = pagedUsedRows.length ? pagedUsedRows.map(renderUsedMobile).join('') : '<div class="mob-no-data"><span class="ico">&#9989;</span>No used cheques yet</div>';
+  renderPagination('chequeBookUsedPagination', usedRows.length, chbUsedPage, 'goChbUsedPage', chbPageSize);
 }
 
 function editSupplier(id, ownerUsername) {
@@ -18499,6 +18574,8 @@ let supCreditPage = 1;
 let supChequePage = 1;
 let supCashPurchasePage = 1;
 let reloadHistPage = 1;
+let chbAvailPage = 1;
+let chbUsedPage = 1;
 
 function goCreditSettledPage(p) { creditSettledPage = p; renderCredits(); }
 function goChequeSettledPage(p) { chequeSettledPage = p; renderCheques(); }
@@ -18509,6 +18586,8 @@ function goSupCreditPage(p) { supCreditPage = p; renderSupplierAnalytics(); }
 function goSupChequePage(p) { supChequePage = p; renderSupplierAnalytics(); }
 function goSupCashPurchasePage(p) { supCashPurchasePage = p; renderSupplierAnalytics(); }
 function goReloadHistPage(p) { reloadHistPage = p; renderReloadHistory(); }
+function goChbAvailPage(p) { chbAvailPage = p; renderChequeBookTab(); }
+function goChbUsedPage(p) { chbUsedPage = p; renderChequeBookTab(); }
 
 // Renders a "1-10 · 11-20 · 21-30 ..." page-picker into containerId, calling window[fnName](page) on click
 function renderPagination(containerId, totalRows, currentPage, fnName, pageSize) {
